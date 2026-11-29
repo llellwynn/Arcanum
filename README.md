@@ -1,9 +1,5 @@
-# Arcanum 1.0
+# Arcanum V1.1 – architecture modulaire
+Déployer tous les fichiers et dossiers à la racine GitHub Pages. Exporter une sauvegarde avant mise à jour. Stockage arcanum-data inchangé. Choix du personnage mémorisé séparément. Les décors des trois nouveaux univers et leurs ornements SVG sont ceux de la bêta, provisoires.
 
-Agenda RPG personnel, sans serveur ni compte.
 
-## GitHub Pages
-Créer un dépôt public Arcanum, déposer les fichiers à la racine, puis Settings > Pages > Deploy from a branch > main > / (root) > Save. Ouvrir le lien HTTPS affiché. Sur mobile, utiliser le menu du navigateur pour installer ou ajouter à l’écran d’accueil. Une première visite en ligne est nécessaire pour le cache hors connexion.
-
-## Données
-Chroniques > Exporter / Restaurer. Les données restent dans le navigateur et sont propres à son profil et à l’origine du site. Exporter régulièrement et avant de changer d’appareil ou d’adresse. Aucune synchronisation cloud. Conserver la clé arcanum-data et le format de sauvegarde lors des mises à jour.
+Version compacte GitHub : téléverser tous les fichiers et dossiers à la racine du dépôt. Les ressources sont intégrées dans les configurations et feuilles de style.
