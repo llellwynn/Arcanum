@@ -2,3 +2,48 @@ body.ready{color:var(--ink)}body.ready main{position:relative;max-width:760px;ma
 body.ready button:not(.fab){background-size:contain!important;min-width:100px;padding-inline:18px}body.ready nav button{min-width:0;padding-inline:2px}body.ready .calendar button{min-width:0;padding-inline:0}body.ready .rankgrid .portrait-shell{width:100%}body.ready header img{object-fit:contain}body.ready nav button::before{flex-shrink:0}body.ready .actions{display:flex;flex-wrap:wrap;gap:5px}body.ready .hero .line>.portrait-shell{flex:0 0 112px}body.ready .hero .line>div{flex:1}body.ready main{overflow:visible}body.ready button:disabled{opacity:.45}
 
 body.ready h2,body.ready #app>h3{width:min(100%,540px);aspect-ratio:6.5;min-height:0;padding:0 12%;font-size:clamp(12px,3vw,20px)}body.ready button:not(.fab):not(.wide){background-size:100% 100%!important;min-height:42px}body.ready nav button:not(.fab){background-size:contain!important;min-height:0;aspect-ratio:1;padding:8% 2px;font-size:clamp(7px,1.55vw,12px);overflow-wrap:normal;white-space:nowrap}body.ready nav button::before{width:24%}body.ready main{margin-bottom:170px}body.ready button.wide{aspect-ratio:6.5;min-height:0;padding:0 10%}body.ready nav{background:var(--panel)}body.ready section,body.ready article,body.ready .hero{border:2px solid var(--edge)}@media(max-width:600px){body.ready main{margin-bottom:105px}body.ready nav button:not(.fab){font-size:clamp(6px,1.65vw,10px)}}
+/* V1.2: stable single-row navigation and unobstructed scrolling. */
+html {
+  scroll-padding-bottom: calc(var(--arc-nav-height, 76px) + 72px);
+}
+body.ready main {
+  margin-bottom: calc(var(--arc-nav-height, 76px) + 72px);
+}
+body.ready #nav {
+  box-sizing: border-box;
+  grid-template-columns: repeat(6, minmax(43px, 1fr));
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+body.ready #nav button:not(.fab) {
+  min-height: 44px;
+  min-width: 0;
+  white-space: normal;
+  aspect-ratio: auto;
+  padding-block: 4px;
+  font-size: clamp(8px, 1.65vw, 11px);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+body.ready #nav button:focus-visible,
+body.ready #app :is(button,input,textarea,select):focus-visible {
+  outline: 2px solid var(--glow, #dbc2ff);
+  outline-offset: -2px;
+}
+body.ready .fab {
+  bottom: calc(var(--arc-nav-height, 76px) + 8px);
+}
+body.ready #app :is(input,textarea,select,button) {
+  scroll-margin-bottom: 12px;
+}
+body.ready #app :is(textarea,input,select) {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+body.ready dialog {
+  max-width: min(calc(100vw - 24px), 540px);
+  width: min(calc(100vw - 24px), 540px);
+  box-sizing: border-box;
+  max-height: min(85vh, 85dvh);
+  overflow: auto;
+}
