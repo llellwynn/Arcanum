@@ -27,9 +27,12 @@
     }
     return [...next.values()].sort((a, b) => a.at - b.at || a.kind.localeCompare(b.kind)).slice(0, MAX_TIMED);
   }
+  function takeInvite(fragment) {
+    return /^#notifications=([A-Za-z0-9_-]{24,128})$/.exec(fragment)?.[1] || '';
+  }
   // CommonJS is used only by the local tests; browsers continue below.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {timedJobs};
+    module.exports = {timedJobs,takeInvite};
     return;
   }
   let saved = {};
@@ -126,10 +129,15 @@
     return url.href.replace(/\/+$/, '');
   }
 
-  async function enable(urlField, inviteField) {
+  const configuredRelay = document.querySelector('meta[name="arcanum-push-relay"]')?.content.trim() || '';
+  let guidedInvite = configuredRelay ? takeInvite(location.hash) : '';
+  if (guidedInvite) {
+    history.replaceState(history.state, '', location.pathname + location.search);
+  }
+  async function enable(relay, code) {
     if (!capable()) throw new Error('Les notifications push ne sont pas disponibles sur cet appareil.');
-    const url = relayURL(urlField.value);
-    const invite = inviteField.value.trim();
+    const url = relayURL(relay);
+    const invite = code.trim();
     if (!invite) throw new Error('Entre le code d’activation du relais.');
     if (await Notification.requestPermission() !== 'granted') throw new Error('Notifications non autorisées.');
     const reg = await navigator.serviceWorker.getRegistration();
@@ -185,7 +193,7 @@
     modal = elt('dialog', document.body);
     modal.setAttribute('aria-label', 'Notifications Arcanum');
     Object.assign(modal.style, {
-      maxWidth: 'min(90vw, 36rem)', maxHeight: '85dvh', overflow: 'auto',
+      boxSizing: 'border-box', width: 'min(92vw, 36rem)', maxWidth: '92vw', maxHeight: '85dvh', overflow: 'auto',
       color: '#f5f0ff', background: '#231b33', borderRadius: '1rem',
       border: '1px solid #82729b', padding: '1.2rem'
     });
@@ -223,14 +231,29 @@
         return;
       }
       if (!saved.token) {
-        const urlLabel = elt('label', form, {textContent: 'Adresse du relais HTTPS '});
-        const url = elt('input', urlLabel, {type: 'url', placeholder: 'https://…', maxLength: 300});
-        elt('br', form);
-        const inviteLabel = elt('label', form, {textContent: 'Code d’activation '});
+        if (configuredRelay && guidedInvite) {
+          button(form, 'Activer les notifications', async () => {
+            await enable(configuredRelay, guidedInvite);
+            guidedInvite = '';
+            fill();
+            return 'Notifications activées. Aucun rappel n’est programmé.';
+          });
+        } else {
+          elt('p', form, {textContent: configuredRelay
+            ? 'Ouvre ton lien d’invitation dans ce navigateur pour activer les rappels.'
+            : 'Les rappels ne sont pas encore configurés pour cette version. Rien à renseigner.'});
+        }
+        const advanced = elt('details', form);
+        elt('summary', advanced, {textContent: 'Réglages techniques (facultatifs)'});
+        const urlLabel = elt('label', advanced, {textContent: 'Adresse du relais HTTPS '});
+        const url = elt('input', urlLabel, {type: 'url', placeholder: 'https://…', maxLength: 300, value: configuredRelay});
+        elt('br', advanced);
+        const inviteLabel = elt('label', advanced, {textContent: 'Code d’activation '});
         const invite = elt('input', inviteLabel, {type: 'password', autocomplete: 'off', maxLength: 300});
-        elt('br', form);
-        button(form, 'Activer sur cet appareil', async () => {
-          await enable(url, invite);
+        elt('br', advanced);
+        button(advanced, 'Activer avec un code', async () => {
+          await enable(url.value, invite.value);
+          guidedInvite = '';
           fill();
           return 'Notifications activées. Aucun rappel n’est programmé.';
         });

@@ -121,13 +121,35 @@ function projectForm(id){
     save();projects();
   };
 }
-function projectTask(id){if(db.projects.some(p=>p.id===id))taskForm('task',id)}
+function projectFinished(p){return p.status==='terminée'}
+function projectProgress(p){
+  const tasks=db.tasks.filter(t=>t.project===p.id), objectives=p.objectives;
+  const steps=[...objectives,...tasks];
+  return {tasks,objectives,steps,total:steps.length,done:steps.filter(x=>x.done).length};
+}
+function finishProject(id){
+  const p=db.projects.find(x=>x.id===id);if(!p||projectFinished(p))return;
+  const {done,total}=projectProgress(p);
+  if(!total||done!==total)return;
+  p.status='terminée';save();projects();
+}
+function archivedProjects(){
+  const finished=db.projects.filter(projectFinished);
+  if(!finished.length)return '';
+  return `<section><h3>Campagnes terminées</h3>${finished.map(p=>{
+    const {steps,done,total}=projectProgress(p);
+    return `<details><summary>${esc(p.name)} · ${done} / ${total} étapes accomplies</summary>
+      ${p.notes?`<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(p.notes)}</p>`:''}
+      ${steps.length?`<ul>${steps.map(x=>`<li>${esc(x.name)} <small>· ${x.done?'Accomplie':'Non accomplie'}</small></li>`).join('')}</ul>`:''}
+    </details>`;
+  }).join('')}</section>`;
+}
+function projectTask(id){if(db.projects.some(p=>p.id===id&&!projectFinished(p)))taskForm('task',id)}
 function projectView(){
-  $('app').innerHTML=`<h2>Campagnes</h2><button onclick="projectForm()">Nouvelle campagne</button>${db.projects.map(p=>{
-    const tasks=db.tasks.filter(t=>t.project===p.id), objectives=p.objectives;
-    const total=objectives.length+tasks.length, done=[...objectives,...tasks].filter(x=>x.done).length;
+  $('app').innerHTML=`<h2>Campagnes</h2><button onclick="projectForm()">Nouvelle campagne</button>${db.projects.filter(p=>!projectFinished(p)).map(p=>{
+    const {tasks,objectives,total,done}=projectProgress(p);
     const next=objectives.find(x=>!x.done)?.name??tasks.find(x=>!x.done)?.name;
-    return `<section><h3>${esc(p.name)}</h3><small>${esc(p.status)} ${p.due?'· '+esc(p.due):''}</small><p>Prochaine action : ${next?esc(next):'Aucune'}</p><p style="white-space:pre-wrap">${esc(p.notes)}</p><p>${done} / ${total} étapes accomplies</p><progress aria-label="Progression de la campagne" max="${total||1}" value="${done}"></progress><div class="line"><button onclick="projectForm(${p.id})">Modifier la campagne</button> <button class="secondary" onclick="projectTask(${p.id})">Ajouter une quête</button></div><h4>Objectifs</h4>${objectives.map(o=>`<article><label><input type="checkbox" ${o.done?'checked':''} onchange="toggleObjective(${p.id},${o.id},this.checked)"> ${esc(o.name)}</label><div class="line"><button class="secondary" onclick="objectiveForm(${p.id},${o.id})">Modifier</button> <button class="secondary" onclick="deleteObjective(${p.id},${o.id})">Supprimer</button></div></article>`).join('')||'<p class="muted">Aucun objectif.</p>'}<button onclick="objectiveForm(${p.id})">Ajouter un objectif</button>${tasks.length?'<h4>Quêtes</h4>'+cards(tasks.filter(t=>!t.done)):''}</section>`;
+    return `<section><h3>${esc(p.name)}</h3><small>${esc(p.status)} ${p.due?'· '+esc(p.due):''}</small><p>Prochaine action : ${next?esc(next):'Aucune'}</p><p style="white-space:pre-wrap">${esc(p.notes)}</p><p>${done} / ${total} étapes accomplies</p><progress aria-label="Progression de la campagne" max="${total||1}" value="${done}"></progress>${total&&done===total?`<p><button onclick="finishProject(${p.id})">Terminer la campagne</button></p>`:''}<div class="line"><button onclick="projectForm(${p.id})">Modifier la campagne</button> <button class="secondary" onclick="projectTask(${p.id})">Ajouter une quête</button></div><h4>Objectifs</h4>${objectives.map(o=>`<article><label><input type="checkbox" ${o.done?'checked':''} onchange="toggleObjective(${p.id},${o.id},this.checked)"> ${esc(o.name)}</label><div class="line"><button class="secondary" onclick="objectiveForm(${p.id},${o.id})">Modifier</button> <button class="secondary" onclick="deleteObjective(${p.id},${o.id})">Supprimer</button></div></article>`).join('')||'<p class="muted">Aucun objectif.</p>'}<button onclick="objectiveForm(${p.id})">Ajouter un objectif</button>${tasks.length?'<h4>Quêtes</h4>'+cards(tasks.filter(t=>!t.done)):''}</section>`;
   }).join('')||'<p class="muted">Aucune campagne.</p>'}`;
 }
 function objectiveForm(id,oid){
@@ -151,7 +173,7 @@ function deleteObjective(id,oid){
 }
 function shop(){page='Échoppe';render()}function buy(id){let r=db.rewards.find(x=>x.id===id);if(db.gold<r.cost)return;db.gold-=r.cost;db.log.unshift({name:'Récompense : '+r.name,date:today(),cat:'Échoppe',xp:0,gold:-r.cost});save();render()}
 function openConcentration(){page='Concentration';render()}let timer=null,end=0;function startTimer(){clearInterval(timer);let mins=+$('focusMinutes').value;if(!Number.isFinite(mins)||mins<1)return;end=Date.now()+mins*60000;timer=setInterval(()=>{let left=Math.max(0,Math.ceil((end-Date.now())/1000));if($('clock'))$('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(!left){clearInterval(timer);db.sessions.push({date:today(),minutes:mins});save();if($('clock'))$('clock').textContent='Session terminée';}},250)}function stopTimer(){clearInterval(timer);if($('clock'))$('clock').textContent='Session arrêtée'}
-render=function(){if(!['Campagnes','Échoppe','Concentration'].includes(page)){baseRender();if(page==='Sanctuaire'){$('app').insertAdjacentHTML('beforeend',`<section><button onclick="openConcentration()">Concentration</button> <button onclick="db.rest=db.rest===today()?'':today();save();render()">${db.rest===today()?'Reprendre les suggestions':'Jour de repos'}</button></section>`)}if(page==='Quêtes')$('app').insertAdjacentHTML('afterbegin','<button onclick="projects()">Campagnes</button>');if(page==='Personnage')$('app').insertAdjacentHTML('afterbegin','<button onclick="shop()">Échoppe</button>');if(page==='Chroniques')$('app').insertAdjacentHTML('beforeend',`<section><h3>Bilan</h3><p>${db.log.filter(x=>x.date===today()&&x.xp>0).length} actions aujourd’hui</p><p>${db.sessions.length} sessions terminées</p><button ${db.undo.length?'':'disabled'} onclick="undo()">Annuler la dernière modification enregistrée</button></section>`);return}if(page==='Campagnes')projectView();if(page==='Échoppe'){$('app').innerHTML=`<h2>Échoppe</h2><form id="rf"><label>Récompense<input name="name" required></label><label>Prix en PO<input type="number" name="cost" min="1" required></label><button>Ajouter</button></form>${db.rewards.map(r=>`<article>${esc(r.name)} · ${r.cost} PO <button onclick="buy(${r.id})" ${db.gold<r.cost?'disabled':''}>Obtenir</button></article>`).join('')}`;$('rf').onsubmit=e=>{e.preventDefault();let r=Object.fromEntries(new FormData(e.target));r.cost=+r.cost;r.id=uid();db.rewards.push(r);save();render()}}if(page==='Concentration')$('app').innerHTML='<h2>Concentration</h2><section><label>Durée en minutes<input id="focusMinutes" type="number" min="1" max="180" value="25"></label><h1 id="clock">25:00</h1><button onclick="startTimer()">Commencer</button> <button onclick="stopTimer()">Arrêter</button><p>Prévoir une pause, boire et manger si nécessaire.</p></section>';};
+render=function(){if(!['Campagnes','Échoppe','Concentration'].includes(page)){baseRender();if(page==='Sanctuaire'){$('app').insertAdjacentHTML('beforeend',`<section><button onclick="openConcentration()">Concentration</button> <button onclick="db.rest=db.rest===today()?'':today();save();render()">${db.rest===today()?'Reprendre les suggestions':'Jour de repos'}</button></section>`)}if(page==='Quêtes')$('app').insertAdjacentHTML('afterbegin','<button onclick="projects()">Campagnes</button>');if(page==='Personnage')$('app').insertAdjacentHTML('afterbegin','<button onclick="shop()">Échoppe</button>');if(page==='Chroniques')$('app').insertAdjacentHTML('beforeend',`<section><h3>Bilan</h3><p>${db.log.filter(x=>x.date===today()&&x.xp>0).length} actions aujourd’hui</p><p>${db.sessions.length} sessions terminées</p><button ${db.undo.length?'':'disabled'} onclick="undo()">Annuler la dernière modification enregistrée</button></section>${archivedProjects()}`);return}if(page==='Campagnes')projectView();if(page==='Échoppe'){$('app').innerHTML=`<h2>Échoppe</h2><form id="rf"><label>Récompense<input name="name" required></label><label>Prix en PO<input type="number" name="cost" min="1" required></label><button>Ajouter</button></form>${db.rewards.map(r=>`<article>${esc(r.name)} · ${r.cost} PO <button onclick="buy(${r.id})" ${db.gold<r.cost?'disabled':''}>Obtenir</button></article>`).join('')}`;$('rf').onsubmit=e=>{e.preventDefault();let r=Object.fromEntries(new FormData(e.target));r.cost=+r.cost;r.id=uid();db.rewards.push(r);save();render()}}if(page==='Concentration')$('app').innerHTML='<h2>Concentration</h2><section><label>Durée en minutes<input id="focusMinutes" type="number" min="1" max="180" value="25"></label><h1 id="clock">25:00</h1><button onclick="startTimer()">Commencer</button> <button onclick="stopTimer()">Arrêter</button><p>Prévoir une pause, boire et manger si nécessaire.</p></section>';};
 const oldSuggest=suggest;let suggestionIndex=0;suggest=function(){let ts=db.tasks.filter(t=>!t.done&&!t.paused&&t.due<=today()&&t.effort<=+$('energy').value&&t.minutes<=+$('minutes').value&&(db.rest!==today()||t.priority===3)).sort((a,b)=>b.priority-a.priority||a.due.localeCompare(b.due));$('suggestion').innerHTML=ts.length?cards([ts[suggestionIndex++%ts.length]]):'<p>Aucune quête adaptée. Une pause est aussi une option.</p>'};
 function migrate(){
   for(const k of ['projects','rewards','sessions','undo','inventory','events','inboxIds'])db[k]??=[];

@@ -256,11 +256,12 @@
       dialog.innerHTML = `
         <h2 id="arcanum-inbox-label">Boîte de quêtes</h2>
         <p>Ajoute de nouvelles quêtes sans transmettre ton Grimoire ni tes quêtes actuelles.</p>
-        <label>Importer un fichier JSON
-          <input type="file" accept=".json,application/json" data-inbox="file">
-        </label>
+        <p>L’ajout automatique depuis le chat n’est pas encore disponible. Rien à configurer pour utiliser Arcanum.</p>
         <details>
-          <summary>Relier une feuille Google privée</summary>
+          <summary>Imports manuels et réglages techniques (facultatifs)</summary>
+          <label>Importer un fichier JSON
+            <input type="file" accept=".json,application/json" data-inbox="file">
+          </label>
           <p>Configuration avancée. Choisis une feuille réservée aux nouvelles quêtes. Ne la publie pas. L’assistant doit être connecté à ton compte séparément pour pouvoir y écrire.</p>
           <label>ID client Web <input data-inbox="clientId" autocomplete="off" spellcheck="false"></label>
           <label>Clé API publique du navigateur <input data-inbox="apiKey" autocomplete="off" spellcheck="false"></label>
