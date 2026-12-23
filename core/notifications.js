@@ -69,7 +69,7 @@
       flush().catch(() => { syncFailed=true; updateStatusBadge();
         if (modal?.open) {
           const status = modal.querySelector('[role=status]');
-          if (status) status.textContent = 'Synchronisation des échéances non confirmée.';
+          if (status) status.textContent = arcTr('Synchronisation des échéances non confirmée.');
         }
       });
     }, 350);
@@ -210,12 +210,12 @@
     if(alarmDialog?.open||!alarmQueue.length||document.visibilityState==='hidden')return;
     const job=alarmQueue.shift();
     alarmDialog=elt('dialog',document.body);
-    alarmDialog.setAttribute('aria-label','Alarme Arcanum');
+    alarmDialog.setAttribute('aria-label',arcTr('Alarme Arcanum'));
     Object.assign(alarmDialog.style,{width:'min(90vw, 28rem)',padding:'1.5rem',border:'2px solid #e8ba63',background:'#24192f',color:'#fff',textAlign:'center',boxSizing:'border-box'});
-    elt('h2',alarmDialog,{textContent:'⏰ '+(job.kind==='exploration'?'Préparation':job.kind==='test'?'Test alarme':job.kind==='quest'?'Quête':'Rituel')});
+    elt('h2',alarmDialog,{textContent:'⏰ '+(job.kind==='exploration'?arcTr('Préparation'):job.kind==='test'?arcTr('Test alarme'):job.kind==='quest'?arcTr('Quête'):arcTr('Rituel'))});
     elt('p',alarmDialog,{textContent:job.name});
-    elt('p',alarmDialog,{textContent:job.kind==='exploration'?'Il est temps de te préparer.':'Le moment est venu.'});
-    elt('button',alarmDialog,{textContent:'Arrêter l’alerte',onclick:()=>alarmDialog.close()});
+    elt('p',alarmDialog,{textContent:job.kind==='exploration'?arcTr('Il est temps de te préparer.'):arcTr('Le moment est venu.')});
+    elt('button',alarmDialog,{textContent:arcTr('Arrêter l’alerte'),onclick:()=>alarmDialog.close()});
     alarmDialog.addEventListener('close',()=>{alarmDialog.remove();alarmDialog=null;showNextAlarm()},{once:true});
     alarmDialog.showModal();
   }
@@ -223,9 +223,9 @@
     if(!('Notification' in window)||Notification.permission!=='granted')return false;
     const reg=await navigator.serviceWorker.getRegistration();
     if(!reg?.active)return false;
-    await reg.showNotification('⏰ Arcanum · '+(job.kind==='exploration'?'Préparation':job.kind==='test'?'Test alarme':job.kind==='quest'?'Quête':'Rituel'),{
+    await reg.showNotification('⏰ Arcanum · '+(job.kind==='exploration'?arcTr('Préparation'):job.kind==='test'?arcTr('Test alarme'):job.kind==='quest'?arcTr('Quête'):arcTr('Rituel')),{
       body:job.name,icon:'icon-192.png',tag:'arcanum-alarm-'+job.kind+'-'+job.id+'-'+job.at,
-      requireInteraction:alarmEnabled()||job.kind==='test',silent:false,data:{arcanumReminder:true,kind:job.kind},actions:[{action:'open',title:'Ouvrir Arcanum'}]
+      requireInteraction:alarmEnabled()||job.kind==='test',silent:false,data:{arcanumReminder:true,kind:job.kind},actions:[{action:'open',title:arcTr('Ouvrir Arcanum')}]
     });
     return true;
   }
@@ -250,7 +250,7 @@
     if (busy) return;
     modal?.remove();
     modal = elt('dialog', document.body);
-    modal.setAttribute('aria-label', 'Notifications Arcanum');
+    modal.setAttribute('aria-label', arcTr('Notifications Arcanum'));
     Object.assign(modal.style, {
       boxSizing: 'border-box', width: 'min(92vw, 36rem)', maxWidth: '92vw', maxHeight: '85dvh', overflow: 'auto',
       color: '#f5f0ff', background: '#231b33', borderRadius: '1rem',
@@ -259,9 +259,9 @@
     const dialog = modal;
     dialog.addEventListener('close', () => dialog.remove(), {once: true});
     dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
-    const close = elt('button', dialog, {type: 'button', textContent: 'Fermer', onclick: () => dialog.close()});
-    elt('h2', dialog, {textContent: 'Notifications'});
-    elt('p', dialog, {textContent: 'Les rappels sont facultatifs. Le relais reçoit les horaires et les catégories, jamais le contenu de tes tâches.'});
+    const close = elt('button', dialog, {type: 'button', textContent: arcTr('Fermer'), onclick: () => dialog.close()});
+    elt('h2', dialog, {textContent: arcTr('Notifications')});
+    elt('p', dialog, {textContent: arcTr('Les rappels sont facultatifs. Le relais reçoit les horaires et les catégories, jamais le contenu de tes tâches.')});
     const form = elt('div', dialog);
     const status = elt('p', dialog);
     status.setAttribute('role', 'status');
@@ -273,9 +273,9 @@
         close.disabled = true;
         const controls = Array.from(form.querySelectorAll('button, input')).filter(control => !control.disabled);
         controls.forEach(control => { control.disabled = true; });
-        status.textContent = 'Un instant…';
+        status.textContent = arcTr('Un instant…');
         try { status.textContent = await work(); }
-        catch (error) { status.textContent = error.message || 'Action impossible.'; }
+        catch (error) { status.textContent = error.message || arcTr('Action impossible.'); }
         finally {
           controls.forEach(control => { control.disabled = false; });
           close.disabled = busy = false;
@@ -285,83 +285,83 @@
     }
     function fill() {
       form.replaceChildren();
-      elt('h3',form,{textContent:'Rappels programmés'});
-      elt('p',form,{textContent:'Chaque rituel et quête sonne à son heure programmée. Une exploration sonne à l’heure de préparation affichée dans sa fiche. Aucun rappel quotidien à heure fixe. Sans heure renseignée, pas de rappel.'});
+      elt('h3',form,{textContent:arcTr('Rappels programmés')});
+      elt('p',form,{textContent:arcTr('Chaque rituel et quête sonne à son heure programmée. Une exploration sonne à l’heure de préparation affichée dans sa fiche. Aucun rappel quotidien à heure fixe. Sans heure renseignée, pas de rappel.')});
       const scheduledLabel=elt('label',form,{});
       const scheduledToggle=elt('input',scheduledLabel,{type:'checkbox',checked:scheduledEnabled()});
-      scheduledLabel.append(' Activer les rappels programmés');
+      scheduledLabel.append(arcTr(' Activer les rappels programmés'));
       const alarmLabel=elt('label',form,{});
       const alarmToggle=elt('input',alarmLabel,{type:'checkbox',checked:alarmEnabled()});
-      alarmLabel.append(' Mode alarme (alerte renforcée)');
+      alarmLabel.append(arcTr(' Mode alarme (alerte renforcée)'));
       alarmToggle.onchange=()=>{if(alarmToggle.checked)scheduledToggle.checked=true};
       scheduledToggle.onchange=()=>{if(!scheduledToggle.checked)alarmToggle.checked=false};
       const focusLabel=elt('label',form,{});
       const focusToggle=elt('input',focusLabel,{type:'checkbox',checked:saved.focusEnabled??!!saved.dated?.focus});
-      focusLabel.append(' Rappel à la fin du Focus (facultatif, avec relais)');
-      button(form,'Enregistrer les rappels',async()=>{
+      focusLabel.append(arcTr(' Rappel à la fin du Focus (facultatif, avec relais)'));
+      button(form,arcTr('Enregistrer les rappels'),async()=>{
         if(scheduledToggle.checked&&'Notification' in window&&Notification.permission!=='granted')await Notification.requestPermission();
         if(!alarmToggle.checked){alarmQueue=[];if(alarmDialog?.open)alarmDialog.close()}
         persist({...saved,scheduledEnabled:scheduledToggle.checked,alarmMode:scheduledToggle.checked&&alarmToggle.checked,focusEnabled:focusToggle.checked,dated:{}});
         await saveAlarmPreference();
         fromApp();
-        if(saved.token){await flush();return 'Rappels individuels enregistrés et synchronisés.'}
-        return scheduledToggle.checked?'Rappels actifs lorsque l’application est ouverte. Active le relais pour les rappels écran verrouillé.':'Rappels programmés désactivés.';
+        if(saved.token){await flush();return arcTr('Rappels individuels enregistrés et synchronisés.')}
+        return scheduledToggle.checked?arcTr('Rappels actifs lorsque l’application est ouverte. Active le relais pour les rappels écran verrouillé.'):arcTr('Rappels programmés désactivés.');
       });
-      elt('p',form,{textContent:'Le son et les vibrations suivent les réglages Android. Pour sonner écran verrouillé, un relais Web Push actif et une connexion sont nécessaires ; ce n’est pas une alarme exacte native.'});
-      button(form,'Tester l’alerte',async()=>{
+      elt('p',form,{textContent:arcTr('Le son et les vibrations suivent les réglages Android. Pour sonner écran verrouillé, un relais Web Push actif et une connexion sont nécessaires ; ce n’est pas une alarme exacte native.')});
+      button(form,arcTr('Tester l’alerte'),async()=>{
         if('Notification' in window&&Notification.permission!=='granted')await Notification.requestPermission();
-        const job={kind:'test',id:0,at:Date.now(),name:'Ceci est un test du mode alarme.'};
+        const job={kind:'test',id:0,at:Date.now(),name:arcTr('Ceci est un test du mode alarme.')};
         const shown=await systemAlarm(job);
         alarmQueue.push(job);
         showNextAlarm();
-        return shown?'Alerte envoyée. Vérifie le son dans les réglages Android.':'Alerte visuelle uniquement : notifications système indisponibles ou refusées.';
+        return shown?arcTr('Alerte envoyée. Vérifie le son dans les réglages Android.'):arcTr('Alerte visuelle uniquement : notifications système indisponibles ou refusées.');
       });
-      elt('p',form,{textContent:'Android : Paramètres → Notifications → Notifications des applications → Arcanum (ou Chrome) → catégorie de notifications → Son.'});
+      elt('p',form,{textContent:arcTr('Android : Paramètres → Notifications → Notifications des applications → Arcanum (ou Chrome) → catégorie de notifications → Son.')});
       if (!capable()) {
-        elt('p', form, {textContent: 'Ce navigateur ne prend pas en charge les notifications push dans ce contexte.'});
+        elt('p', form, {textContent: arcTr('Ce navigateur ne prend pas en charge les notifications push dans ce contexte.')});
         return;
       }
       if (!saved.token) {
         if (configuredRelay && guidedInvite) {
-          button(form, 'Activer les notifications', async () => {
+          button(form, arcTr('Activer les notifications'), async () => {
             await enable(configuredRelay, guidedInvite);
             guidedInvite = '';
             fromApp();
             fill();
-            return 'Notifications activées. Les heures individuelles seront synchronisées si les rappels sont activés.';
+            return arcTr('Notifications activées. Les heures individuelles seront synchronisées si les rappels sont activés.');
           });
         } else {
           elt('p', form, {textContent: configuredRelay
-            ? 'Ouvre ton lien d’invitation dans ce navigateur pour activer les rappels.'
-            : 'Les rappels ne sont pas encore configurés pour cette version. Rien à renseigner.'});
+            ? arcTr('Ouvre ton lien d’invitation dans ce navigateur pour activer les rappels.')
+            : arcTr('Les rappels ne sont pas encore configurés pour cette version. Rien à renseigner.')});
         }
         const advanced = elt('details', form);
-        elt('summary', advanced, {textContent: 'Réglages techniques (facultatifs)'});
-        const urlLabel = elt('label', advanced, {textContent: 'Adresse du relais HTTPS '});
+        elt('summary', advanced, {textContent: arcTr('Réglages techniques (facultatifs)')});
+        const urlLabel = elt('label', advanced, {textContent: arcTr('Adresse du relais HTTPS ')});
         const url = elt('input', urlLabel, {type: 'url', placeholder: 'https://…', maxLength: 300, value: configuredRelay});
         elt('br', advanced);
-        const inviteLabel = elt('label', advanced, {textContent: 'Code d’activation '});
+        const inviteLabel = elt('label', advanced, {textContent: arcTr('Code d’activation ')});
         const invite = elt('input', inviteLabel, {type: 'password', autocomplete: 'off', maxLength: 300});
         elt('br', advanced);
-        button(advanced, 'Activer avec un code', async () => {
+        button(advanced, arcTr('Activer avec un code'), async () => {
           await enable(url.value, invite.value);
           guidedInvite = '';
           fill();
-          return 'Notifications activées. Les heures individuelles seront synchronisées si les rappels sont activés.';
+          return arcTr('Notifications activées. Les heures individuelles seront synchronisées si les rappels sont activés.');
         });
         return;
       }
       if (Notification.permission !== 'granted') {
-        elt('p', form, {textContent: 'Le navigateur bloque les notifications. Autorise-les dans les réglages du site ou désactive ce relais.'});
+        elt('p', form, {textContent: arcTr('Le navigateur bloque les notifications. Autorise-les dans les réglages du site ou désactive ce relais.')});
       }
-      const test = button(form, 'Tester écran verrouillé (30 s)', async () => {
+      const test = button(form, arcTr('Tester écran verrouillé (30 s)'), async () => {
         await request(saved.url, '/v1/test', 'POST', saved.token);
-        return 'Test programmé dans 30 secondes. Tu peux fermer Arcanum pour vérifier.';
+        return arcTr('Test programmé dans 30 secondes. Tu peux fermer Arcanum pour vérifier.');
       });
-      button(form, 'Désactiver et effacer les rappels de cet appareil', async () => {
+      button(form, arcTr('Désactiver et effacer les rappels de cet appareil'), async () => {
         await disable();
         fill();
-        return 'Notifications désactivées et rappels effacés.';
+        return arcTr('Notifications désactivées et rappels effacés.');
       });
     }
     fill();
@@ -369,13 +369,13 @@
   }
 
   function statusLabel(){
-  if(!scheduledEnabled())return 'Rappels d\u00e9sactiv\u00e9s';
-  if(!saved.token)return 'Rappels : application ouverte seulement';
-  if(!('Notification' in window)||Notification.permission!=='granted')return 'Rappels : autorisation Android \u00e0 v\u00e9rifier';
-  if(!navigator.onLine)return 'Rappels : connexion indisponible';
-  if(syncFailed)return 'Rappels : synchronisation non confirm\u00e9e';
-  if(!syncConfirmedAt||!candidate||JSON.stringify([saved.url,saved.token,timedJobs(candidate,effectiveDated())])!==syncedSignature)return 'Rappels : synchronisation en attente';
-  return 'Rappels en ligne synchronis\u00e9s';
+  if(!scheduledEnabled())return arcTr('Rappels d\u00e9sactiv\u00e9s');
+  if(!saved.token)return arcTr('Rappels : application ouverte seulement');
+  if(!('Notification' in window)||Notification.permission!=='granted')return arcTr('Rappels : autorisation Android \u00e0 v\u00e9rifier');
+  if(!navigator.onLine)return arcTr('Rappels : connexion indisponible');
+  if(syncFailed)return arcTr('Rappels : synchronisation non confirm\u00e9e');
+  if(!syncConfirmedAt||!candidate||JSON.stringify([saved.url,saved.token,timedJobs(candidate,effectiveDated())])!==syncedSignature)return arcTr('Rappels : synchronisation en attente');
+  return arcTr('Rappels en ligne synchronis\u00e9s');
 }
 function updateStatusBadge(){
  const badge=document.getElementById('alarmStatusBadge');if(badge)badge.textContent=statusLabel();

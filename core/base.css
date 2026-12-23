@@ -20,3 +20,5 @@ body::before{display:none!important}#scene-layer{position:fixed;inset:0;z-index:
 .timeline-conflict{border-left:3px solid #e8b55d;padding-left:6px}
 .timeline-row button{min-width:44px;padding:6px}
 @media(max-width:350px){.timeline-row{grid-template-columns:50px minmax(0,1fr)}.timeline-row button{grid-column:2;justify-self:start}}
+
+.arc-language{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:13px;margin:6px 0}.arc-language select{width:auto;margin:0;padding:7px;min-height:44px;font-size:14px}
