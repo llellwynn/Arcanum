@@ -22,3 +22,7 @@ body::before{display:none!important}#scene-layer{position:fixed;inset:0;z-index:
 @media(max-width:350px){.timeline-row{grid-template-columns:50px minmax(0,1fr)}.timeline-row button{grid-column:2;justify-self:start}}
 
 .arc-language{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:13px;margin:6px 0}.arc-language select{width:auto;margin:0;padding:7px;min-height:44px;font-size:14px}
+
+.daily-entry h4{margin:14px 0 4px;font-size:15px;font-weight:600}.daily-entry article{margin-top:5px}
+
+article.event-completed{border-color:#67cf99!important;background:linear-gradient(145deg,#173b32ee,#101d20ee)!important;box-shadow:0 0 0 1px #67cf9970,0 5px 16px #0007!important}.completion-badge{display:inline-flex;align-items:center;gap:6px;border:1px solid #78d6a5;border-radius:20px;padding:4px 10px;color:#dcffe9;background:#235c40;font-weight:700;font-size:.88rem}.event-completed h3{margin:8px 0}.event-completed p{margin:6px 0}
