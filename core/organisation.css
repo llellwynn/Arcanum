@@ -25,3 +25,16 @@ body.ready.native-dashboard #app>.line{flex-wrap:wrap}
 .companion-card p{margin:4px 0;font-size:.92rem}
 .companion-card small{display:block;font-size:.8rem;margin-top:3px}
 .native-single{display:block;margin:6px auto}
+/* Edualc stays in the normal header flow, so it never covers forms, lists or navigation. */
+body.ready header.has-companion{display:flex;align-items:center;justify-content:center;gap:8px;width:min(100%,560px)}
+body.ready.native-dashboard header.has-companion{width:min(100%,340px)}
+body.ready header.has-companion>img{width:calc(100% - 72px);max-width:440px;min-width:0;flex:0 1 auto}
+body.ready header .arc-global-companion{width:64px;min-width:64px!important;flex:0 0 64px;display:grid;place-items:center;gap:0;padding:2px!important;margin:0;border:1px solid var(--edge,#b79bd8);border-radius:11px;background:#1a1025b0!important;color:var(--ink,#fff);box-shadow:none;font-size:.73rem;line-height:1.1;min-height:44px}
+body.ready header .arc-global-companion>img{width:54px;height:53px;object-fit:contain;filter:drop-shadow(0 0 5px #9f75e68a);transform-origin:center bottom}
+body.ready header .arc-global-companion>span{display:block;width:60px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+body.ready header .arc-global-companion:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.arc-global-companion.arc-companion-idle img{animation:arc-familiar-breathe 5s ease-in-out infinite}
+.arc-global-companion.arc-companion-jump img{animation:none}
+.companion-fox{width:72px;height:76px;object-fit:contain}
+@keyframes arc-familiar-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.025)}}
+@media (prefers-reduced-motion:reduce){.arc-global-companion img{animation:none!important}}
