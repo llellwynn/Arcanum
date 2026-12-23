@@ -1,0 +1,227 @@
+
+/* Original worlds, scoped: the Arcaniste's existing artwork and geometry stay untouched. */
+body.ready[data-universe]:not([data-universe="dark"]){--world-ink:var(--ink);--world-frame:color-mix(in srgb,var(--edge) 72%,var(--panel));--world-control:color-mix(in srgb,var(--panel) 76%,var(--accent))}
+body.ready[data-universe]:not([data-universe="dark"]) #scene-layer{background-image:linear-gradient(#100d191c,#100d1966),var(--scene);background-position:center;background-size:cover}
+body.ready[data-universe]:not([data-universe="dark"]) main{background:color-mix(in srgb,var(--panel) 66%,transparent);border:1px solid var(--edge);border-radius:var(--world-radius,14px);box-shadow:0 10px 24px #0005,inset 0 0 0 3px color-mix(in srgb,var(--edge) 18%,transparent)}
+body.ready[data-universe]:not([data-universe="dark"]) :is(section,article,form,dialog){background:color-mix(in srgb,var(--panel) 83%,transparent);border:1px solid var(--world-frame);border-radius:var(--world-radius,14px);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--edge) 10%,transparent)}
+body.ready[data-universe]:not([data-universe="dark"]) main::before,body.ready[data-universe]:not([data-universe="dark"]) main::after,body.ready[data-universe]:not([data-universe="dark"]) section::before,body.ready[data-universe]:not([data-universe="dark"]) section::after,body.ready[data-universe]:not([data-universe="dark"]) article::before,body.ready[data-universe]:not([data-universe="dark"]) article::after,body.ready[data-universe]:not([data-universe="dark"]) form::before,body.ready[data-universe]:not([data-universe="dark"]) form::after,body.ready[data-universe]:not([data-universe="dark"]) dialog::before,body.ready[data-universe]:not([data-universe="dark"]) dialog::after{width:var(--world-corner-size,27px);height:var(--world-corner-size,27px);background:var(--world-corner) center/contain no-repeat;z-index:0;pointer-events:none}
+body.ready[data-universe]:not([data-universe="dark"]) header{width:min(100%,520px);justify-content:center;position:relative}
+body.ready[data-universe]:not([data-universe="dark"]) header>img{max-width:230px;width:min(66%,230px);max-height:105px;object-fit:contain;filter:drop-shadow(0 2px 6px #0008)}
+body.ready[data-universe]:not([data-universe="dark"]) header>div:not(.arc-companion-message){display:block;flex:0 1 100%;text-align:center;min-width:0}
+body.ready[data-universe]:not([data-universe="dark"]) header h1{display:block;color:var(--ink);font:700 clamp(20px,5vw,30px) var(--world-heading,Georgia,serif);letter-spacing:.13em;margin:0}
+body.ready[data-universe]:not([data-universe="dark"]) header small{display:block;font:12px system-ui,sans-serif;letter-spacing:0;line-height:1.35;color:var(--ink);margin:2px 0 6px}
+body.ready[data-universe]:not([data-universe="dark"]) header.has-companion>img{order:0}
+body.ready[data-universe]:not([data-universe="dark"]) header.has-companion>.arc-global-companion{order:1}
+body.ready[data-universe]:not([data-universe="dark"]) header.has-companion>div:not(.arc-companion-message){order:2}
+body.ready[data-universe]:not([data-universe="dark"]) header .arc-companion-message{order:3;max-width:360px;background:color-mix(in srgb,var(--panel) 90%,transparent)}
+body.ready[data-universe]:not([data-universe="dark"]) :is(h2,#app>h3){width:min(100%,520px);height:auto;min-height:48px;aspect-ratio:auto;padding:8px 26px;color:var(--ink);font-family:var(--world-heading,Georgia,serif);font-size:clamp(16px,4vw,23px);line-height:1.2;text-shadow:none;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--panel) 94%,var(--accent)),transparent);border-block:1px solid var(--world-frame);border-inline:0;position:relative}
+body.ready[data-universe]:not([data-universe="dark"]) :is(h2,#app>h3)::before,body.ready[data-universe]:not([data-universe="dark"]) :is(h2,#app>h3)::after{content:"";position:absolute;inset:auto;width:20px;height:20px;top:50%;transform:translateY(-50%);background:var(--world-title-ornament,var(--world-corner)) center/contain no-repeat;pointer-events:none}
+body.ready[data-universe]:not([data-universe="dark"]) :is(h2,#app>h3)::before{left:4px}body.ready[data-universe]:not([data-universe="dark"]) :is(h2,#app>h3)::after{right:4px;transform:translateY(-50%) rotate(180deg)}
+body.ready[data-universe]:not([data-universe="dark"]) button:not(.fab):not(.arc-global-companion){min-width:0;min-height:44px;aspect-ratio:auto;padding:8px 12px;color:var(--ink);background:linear-gradient(145deg,var(--world-control),var(--panel))!important;border:1px solid var(--edge)!important;border-radius:var(--world-radius,14px);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--edge) 17%,transparent)!important;text-shadow:none;font-family:var(--world-heading,Georgia,serif);font-weight:600;line-height:1.19;overflow-wrap:anywhere;white-space:normal}
+body.ready[data-universe]:not([data-universe="dark"]) button.secondary:not(.arc-global-companion){background:color-mix(in srgb,var(--panel) 96%,var(--accent))!important;border-color:var(--world-frame)!important}
+body.ready[data-universe]:not([data-universe="dark"]) button:not(.fab):not(.arc-global-companion):is(:active,[aria-pressed=true],[aria-current=page],.active,.chosen){background:color-mix(in srgb,var(--panel) 48%,var(--accent))!important;box-shadow:inset 0 0 0 2px var(--edge)!important;filter:none}
+body.ready[data-universe]:not([data-universe="dark"]) button:disabled{opacity:.42;filter:none;cursor:default}
+body.ready[data-universe]:not([data-universe="dark"]) button.wide{width:100%;margin:8px 0;min-height:48px;aspect-ratio:auto}
+body.ready[data-universe]:not([data-universe="dark"]) input,body.ready[data-universe]:not([data-universe="dark"]) select,body.ready[data-universe]:not([data-universe="dark"]) textarea{background:color-mix(in srgb,var(--panel) 92%,black);border:1px solid var(--world-frame);color:var(--ink);border-radius:var(--world-radius,14px)}
+body.ready[data-universe]:not([data-universe="dark"]) #nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--panel);padding:6px 5px calc(6px + env(safe-area-inset-bottom,0px))}
+body.ready[data-universe]:not([data-universe="dark"]) #nav button:not(.fab){min-width:0;min-height:58px;padding:4px 2px;font:600 clamp(8px,2vw,12px)/1.1 system-ui,sans-serif;display:flex;flex-direction:column;justify-content:center;gap:4px;overflow-wrap:anywhere;border-radius:var(--world-nav-radius,var(--world-radius,14px))}
+body.ready[data-universe]:not([data-universe="dark"]) #nav button::before{width:21px;height:21px;aspect-ratio:1;flex-shrink:0;background-size:contain;background-repeat:no-repeat;background-position:center}
+body.ready[data-universe]:not([data-universe="dark"]) .fab{background:linear-gradient(145deg,var(--world-control),var(--panel))!important;border:1px solid var(--edge);border-radius:var(--world-radius,14px);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--edge) 25%,transparent)}
+body.ready[data-universe]:not([data-universe="dark"]) .portrait-shell{aspect-ratio:4/5;border:1px solid var(--edge)!important;border-radius:var(--world-portrait-radius,var(--world-radius,14px))!important;background:var(--panel);padding:5px!important;overflow:hidden;isolation:isolate}
+body.ready[data-universe]:not([data-universe="dark"]) .portrait-shell::after{background:none;border:2px double var(--edge);border-radius:inherit;inset:1px}
+body.ready[data-universe]:not([data-universe="dark"]) .portrait-shell img{inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;object-position:center;background:transparent;border-radius:inherit}
+body.ready[data-universe]:not([data-universe="dark"]) .rankgrid .portrait-shell img{object-fit:contain}
+body.ready[data-universe]:not([data-universe="dark"]) .ranklocked{background:color-mix(in srgb,var(--panel) 80%,var(--accent))}
+body.ready[data-universe]:not([data-universe="dark"]) .currentrank{outline:2px solid var(--accent)}
+body.ready[data-universe]:not([data-universe="dark"]) .arc-global-companion>img,body.ready[data-universe]:not([data-universe="dark"]) .companion-fox{filter:var(--world-fox-filter,none);transform-origin:center bottom}
+body.ready[data-universe]:not([data-universe="dark"]) .arc-global-companion{background:color-mix(in srgb,var(--panel) 92%,transparent)!important}
+body.ready[data-universe]:not([data-universe="dark"]) .hero .line>.portrait-shell{width:72px;flex:0 0 72px}
+body.ready[data-universe]:not([data-universe="dark"]) .arc-mood-range button{min-height:35px}
+body.ready[data-universe]:not([data-universe="dark"]) .arc-mood-tabs button{font-size:.77rem;padding-inline:3px}
+#picker button[aria-current="true"]{outline:3px solid var(--edge,#d5c2f6);outline-offset:1px}
+#picker .choices button{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:flex-start;line-height:1.2;font-size:clamp(12px,3.8vw,15px)}
+#picker .choices button img{object-fit:contain;background:#1a1628}
+@media(min-width:650px){#picker .choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Artist-provided independent nine-slice frames: no full-image stretching. */
+body.ready[data-universe]:not([data-universe="dark"]) :is(main,section,article,form,dialog){border-image-source:var(--world-panel-frame,none);border-image-slice:22;border-image-width:12px;border-image-repeat:stretch}
+body.ready[data-universe]:not([data-universe="dark"]) button:not(.fab):not(.arc-global-companion){border-image-source:var(--world-button-frame,none)!important;border-image-slice:22!important;border-image-width:9px!important;border-image-repeat:stretch!important}
+body.ready[data-universe]:not([data-universe="dark"]) .portrait-shell{aspect-ratio:var(--world-portrait-ratio,4 / 5);border-image-source:var(--world-portrait-frame,none)!important;border-image-slice:22!important;border-image-width:12px!important;border-image-repeat:stretch!important}
+body.ready[data-universe]:not([data-universe="dark"]) header>img{max-height:105px;object-fit:contain}
+
+/* Crest already contains the brand. Avoid duplicated raster and live headings. */
+body.ready[data-universe]:not([data-universe="dark"]) header>div:not(.arc-companion-message){display:none}
+html[lang="en"] body.ready[data-universe]:not([data-universe="dark"]) header>div:not(.arc-companion-message){display:block}
+html[lang="en"] body.ready[data-universe]:not([data-universe="dark"]) header h1{display:none}
+body.ready[data-universe]:not([data-universe="dark"]) header.has-companion>img{width:min(69%,245px);max-width:245px;max-height:105px}
+body.ready[data-universe]:not([data-universe="dark"]) .fab.world-header-add{position:static;order:1;width:42px;height:42px;min-width:42px;padding:0;margin:0;flex:0 0 42px;font-size:23px}
+body.ready[data-universe]:not([data-universe="dark"]) header.has-companion>img{width:min(55%,220px);max-width:220px}
+body.ready[data-universe]:not([data-universe="dark"]) header .arc-global-companion{order:2}
+body.ready[data-universe]:not([data-universe="dark"]) .arc-companion-message{order:4}
+
+/* Noctéon: brighter portal-blue focus and icon contrast, independent angular portrait frame. */
+body.ready[data-universe="solo"] .portrait-shell{border-image-slice:105!important;border-image-width:23px!important}
+body.ready[data-universe="solo"] #nav button.active{border-color:#dbbf79!important;box-shadow:inset 0 0 0 2px #dbbf79!important;color:#fff4d3}
+body.ready[data-universe="solo"] button:not(.fab):not(.arc-global-companion){border-radius:4px}
+
+/* Harmonie has a wordless emblem; render original brand and localized motto as text. */
+body.ready[data-universe="harmony"] header>div:not(.arc-companion-message){display:block}
+body.ready[data-universe="harmony"] header h1,html[lang="en"] body.ready[data-universe="harmony"] header h1{display:block;color:var(--ink);font-family:Georgia,serif}
+body.ready[data-universe="harmony"] header>img{max-width:95px;max-height:95px;width:95px}
+body.ready[data-universe="harmony"] header>div:not(.arc-companion-message){flex:0 1 100%;order:3}
+body.ready[data-universe="harmony"] header h1{font-size:clamp(18px,4.7vw,24px)}
+body.ready[data-universe="harmony"] header small{font-size:.77rem}
+body.ready[data-universe="sakura"] nav button.active{border-color:#f5dc9b!important;color:var(--ink)}
+body.ready[data-universe="sakura"] button:not(.fab):not(.arc-global-companion){border-radius:16px}
+
+/* Maintain original palette all the way through headings and dashboard counters. */
+body.ready[data-universe]:not([data-universe="dark"]) #app h3{color:var(--ink);text-shadow:none}
+body.ready[data-universe]:not([data-universe="dark"]) .stats{color:color-mix(in srgb,var(--accent) 56%,var(--ink))}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) header>div:not(.arc-companion-message){display:block}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) header h1,html[lang="en"] body.ready[data-universe="harmony"]:not([data-universe="dark"]) header h1{display:block;color:var(--ink)}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) header>img{max-width:95px;max-height:95px;width:95px}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) header small{display:block}
+
+body.ready[data-universe]:not([data-universe="dark"]) .arc-current-rank{margin:4px 0 12px;color:var(--edge);font-size:1.04rem;font-weight:600}
+
+/* Astrélys: artist-supplied gold-edged plates preserve corner geometry via border slicing. */
+body.ready[data-universe="moon"]:not([data-universe="dark"]) #app button:not(.fab):not(.arc-global-companion){border-image-source:var(--world-button-frame)!important;border-image-slice:17 24 fill!important;border-image-width:12px 17px!important;border-image-repeat:stretch!important;border-radius:4px;padding-inline:20px}
+body.ready[data-universe="moon"]:not([data-universe="dark"]) #app button:not(.fab):not(.arc-global-companion):is([aria-pressed=true],.active,.chosen){border-image-source:var(--world-button-active)!important}
+body.ready[data-universe="moon"]:not([data-universe="dark"]) #app button:not(.fab):not(.arc-global-companion):active{border-image-source:var(--world-button-pressed)!important}
+body.ready[data-universe="moon"]:not([data-universe="dark"]) #app button:not(.fab):not(.arc-global-companion):disabled{border-image-source:var(--world-button-disabled)!important}
+body.ready[data-universe="moon"]:not([data-universe="dark"]) #app .calendar button{padding-inline:1px;border-image-width:7px!important}
+body.ready[data-universe="moon"]:not([data-universe="dark"]) #app .arc-mood-tabs button{padding-inline:3px;border-image-width:7px!important}
+body.ready[data-universe="moon"]:not([data-universe="dark"]) #nav button{border-image-source:none!important;border-radius:10px}
+body.ready[data-universe="moon"]:not([data-universe="dark"]) :is(main,section,article,form,dialog){border-image-source:none;border-radius:14px}
+
+/* Rich original decorative artwork retained: no branded character imagery or logo reused.
+   Full title and tile art stays at its own ratio; variable labels use a safe central area. */
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]) main::before,body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]) main::after,
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]) section::before,body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]) section::after,
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]) article::before,body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]) article::after{
+  width:29px;height:29px;background:var(--legacy-corner) center/contain no-repeat;z-index:0
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) :is(h2,#app>h3){
+  width:min(100%,520px);min-height:44px;aspect-ratio:auto;padding:7px 18%;font-size:clamp(14px,3.8vw,22px);line-height:1.15;
+  border:0;background:var(--legacy-plate) center/100% auto no-repeat;text-shadow:0 1px 2px #000;position:relative
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) :is(h2,#app>h3)::before,body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) :is(h2,#app>h3)::after{content:none}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) #nav button:not(.fab){
+  background:var(--legacy-tile) center/contain no-repeat!important;border:0!important;border-image-source:none!important;
+  border-radius:0;box-shadow:none!important;padding:4px 5px 8px;min-height:56px;font-size:clamp(7px,1.75vw,10px);gap:2px;line-height:1.03;
+  color:#fff;text-shadow:0 1px 2px #000;font-weight:700
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) #nav button:not(.fab)::before{width:18px;height:18px}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) #nav button.active{
+  background:var(--legacy-tile) center/contain no-repeat!important;filter:brightness(1.16);outline:2px solid var(--edge);outline-offset:-3px
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) .portrait-shell{
+  --portrait-inset:12%;border:0!important;border-image-source:none!important;padding:0!important;background:transparent;overflow:visible
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) .portrait-shell::after{
+  inset:0;background:var(--legacy-portrait-frame) center/contain no-repeat;border:0;z-index:1;pointer-events:none
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) .portrait-shell img{
+  inset:var(--portrait-inset);width:calc(100% - var(--portrait-inset)*2);height:calc(100% - var(--portrait-inset)*2);object-fit:contain;object-position:center;background:transparent;border-radius:0
+}
+/* Astrélys: the original portraits are 412×621. Adapt the frame opening, never stretch the portrait. */
+body.ready[data-universe="moon"]:not([data-universe="dark"]) .portrait-shell{--portrait-inset:14%;aspect-ratio:0.77;}
+body.ready[data-universe="moon"]:not([data-universe="dark"]) .portrait-shell::after{background-size:100% 100%}
+body.ready[data-universe="moon"]:not([data-universe="dark"]) .portrait-shell img{inset:14% 12%;width:76%;height:72%;object-fit:contain;object-position:center}
+body.ready[data-universe="sakura"]:not([data-universe="dark"]) :is(h2,#app>h3){color:#5a203d;text-shadow:0 1px 2px #fff9}
+body.ready[data-universe="sakura"]:not([data-universe="dark"]) #nav button:not(.fab){color:#552339;text-shadow:none}
+body.ready[data-universe="sakura"]:not([data-universe="dark"]) #nav button:not(.fab)::before{filter:drop-shadow(0 1px 1px #542432)}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) button.wide:not(.fab){
+  background:var(--legacy-plate) center/100% auto no-repeat!important;border:0!important;border-image-source:none!important;box-shadow:none!important;
+  min-height:46px;color:#fff;text-shadow:0 1px 3px #000;position:relative;padding-inline:16%
+}
+body.ready[data-universe="sakura"]:not([data-universe="dark"]) button.wide:not(.fab){color:#552339;text-shadow:none}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) .fab.world-header-add{
+  background:var(--legacy-tile) center/contain no-repeat!important;border:0;box-shadow:none;text-shadow:0 1px 2px #000
+}
+body.ready[data-universe="sakura"]:not([data-universe="dark"]) .fab.world-header-add{color:#552339;text-shadow:none}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) #app button:not(.fab):not(.wide):not(.arc-global-companion){
+  border-image-source:var(--legacy-plate)!important;border-image-slice:18% 18% fill!important;border-image-width:7px 20px!important;
+  border-image-repeat:stretch!important;box-shadow:none!important;min-height:43px;padding-inline:18px;text-shadow:0 1px 2px #000;color:#fff
+}
+body.ready[data-universe="sakura"]:not([data-universe="dark"]) #app button:not(.fab):not(.wide):not(.arc-global-companion){color:#552339;text-shadow:none}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) #app button:not(.fab):not(.wide):not(.arc-global-companion):active{filter:brightness(1.12)}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) #app :is(.calendar,.arc-mood-tabs) button:not(.fab){padding-inline:3px;border-image-width:4px 8px!important;min-height:36px;font-size:.75rem}
+
+/* Keep whole illustrated plate and inner clear area, never clip the art. */
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) :is(h2,#app>h3){background-size:contain;min-height:54px}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) #app button.wide:not(.fab):not(.arc-global-companion){
+  background:var(--legacy-plate) center/contain no-repeat!important;border-image-source:none!important;min-height:54px
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) #app button:not(.fab):not(.wide):not(.arc-global-companion){background:transparent!important}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) #app button:not(.fab):not(.wide):not(.arc-global-companion):is([aria-pressed=true],.active,.chosen){filter:brightness(1.18);outline:2px solid var(--edge);outline-offset:-3px}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"]):not([data-universe="dark"]) #app button:disabled{opacity:.42;filter:none}
+body.ready[data-universe="solo"]:not([data-universe="dark"]) .portrait-shell{--portrait-inset:19%}
+body.ready[data-universe="sakura"]:not([data-universe="dark"]) #app button:focus-visible{outline:2px solid #fff1aa}
+
+/* Independent images only. No button plate is stretched, clipped or nine-sliced. */
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"],[data-universe="ascension"]):not([data-universe="dark"]) #app button:not(.fab):not(.wide):not(.arc-global-companion){
+  background:var(--world-art-medium) center/contain no-repeat!important;border:0!important;border-image-source:none!important;
+  min-height:46px;min-width:142px;max-width:100%;padding:8px 23px;font:600 clamp(13px,3.8vw,16px)/1.13 Georgia,serif;
+  color:var(--ink);text-shadow:0 1px 3px #000;box-shadow:none!important;border-radius:0;white-space:normal;overflow-wrap:anywhere;position:relative
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"],[data-universe="ascension"]):not([data-universe="dark"]) #app button:not(.fab):not(.wide):not(.arc-global-companion):is([aria-pressed=true],.active,.chosen,:active){
+  background:var(--world-art-medium-active,var(--world-art-medium)) center/contain no-repeat!important;filter:brightness(1.09);outline:1px solid var(--edge);outline-offset:-3px
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"],[data-universe="ascension"]):not([data-universe="dark"]) #app button:not(.fab):not(.wide):not(.arc-global-companion):disabled{
+  opacity:.45;filter:grayscale(.35);outline:0
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"],[data-universe="ascension"]):not([data-universe="dark"]) #app :is(.calendar,.arc-mood-tabs) button:not(.fab):not(.wide):not(.arc-global-companion){
+  min-width:0;min-height:40px;padding-inline:3px;font-size:.73rem
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"],[data-universe="ascension"]):not([data-universe="dark"]) #app .calendar button:not(.fab){background:var(--legacy-tile) center/contain no-repeat!important}
+body.ready[data-universe="sakura"]:not([data-universe="dark"]) #app button:not(.fab):not(.wide):not(.arc-global-companion){color:#fff6e7;text-shadow:0 1px 3px #000}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) :is(h2,#app>h3){
+  width:min(100%,520px);min-height:54px;padding:8px 16%;border:0;background:var(--legacy-plate) center/contain no-repeat;text-shadow:0 1px 2px #000
+}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) :is(h2,#app>h3)::before,body.ready[data-universe="ascension"]:not([data-universe="dark"]) :is(h2,#app>h3)::after{content:none}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) :is(main,section,article,form,dialog){border-image-source:none}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) :is(main,section,article,form,dialog)::before,body.ready[data-universe="ascension"]:not([data-universe="dark"]) :is(main,section,article,form,dialog)::after{width:34px;height:34px;background:var(--legacy-corner) center/contain no-repeat}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) #app button.wide:not(.fab){background:var(--legacy-plate) center/contain no-repeat!important;border:0!important;border-image-source:none!important;box-shadow:none!important;min-height:53px;padding:10px 15%;color:var(--ink)}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) #app button.wide:not(.fab):is([aria-pressed=true],.active,.chosen,:active){background:var(--world-art-wide-active,var(--legacy-plate)) center/contain no-repeat!important}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) #nav button:not(.fab){background:var(--legacy-tile) center/contain no-repeat!important;border:0!important;border-image-source:none!important;box-shadow:none!important;font-size:clamp(7px,1.75vw,10px);padding:4px 5px 8px;min-height:56px;gap:2px;color:var(--ink);text-shadow:0 1px 2px #000}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) #nav button.active{background:var(--world-art-tile-active,var(--legacy-tile)) center/contain no-repeat!important;filter:brightness(1.04);outline:1px solid var(--edge);outline-offset:-3px}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) #nav button::before{width:18px;height:18px}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) .portrait-shell{aspect-ratio:1;border:0!important;border-image-source:none!important;overflow:visible;background:transparent;padding:0!important}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) .portrait-shell::after{background:var(--legacy-portrait-frame) center/contain no-repeat;border:0}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) .portrait-shell img{inset:12%;width:76%;height:76%;object-fit:contain;object-position:center;background:transparent}
+body.ready[data-universe="ascension"]:not([data-universe="dark"]) .fab.world-header-add{background:var(--legacy-tile) center/contain no-repeat!important;border:0;box-shadow:none}
+
+/* Text stays on one line over the clear centre of each independent image at mobile widths. */
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"],[data-universe="ascension"],[data-universe="harmony"]):not([data-universe="dark"]) #app button:not(.fab):not(.wide):not(.arc-global-companion){
+  font-size:clamp(10px,2.85vw,14px);line-height:1.15;white-space:nowrap;overflow-wrap:normal;padding:8px 24px;min-width:142px;min-height:44px
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"],[data-universe="ascension"],[data-universe="harmony"]):not([data-universe="dark"]) #app button.wide:not(.fab):not(.arc-global-companion){
+  font-size:clamp(12px,3.55vw,17px);white-space:nowrap;overflow-wrap:normal;padding:7px 15px;min-height:50px
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"],[data-universe="ascension"],[data-universe="harmony"]):not([data-universe="dark"]) #app :is(.calendar,.arc-mood-tabs) button:not(.fab):not(.wide):not(.arc-global-companion){
+  padding-inline:3px;min-width:0;font-size:.73rem;white-space:normal
+}
+body.ready:is([data-universe="moon"],[data-universe="sakura"],[data-universe="solo"],[data-universe="ascension"],[data-universe="harmony"]):not([data-universe="dark"]) #app .native-shortcuts button{font-size:clamp(10px,2.7vw,13px)!important;min-width:132px;padding-inline:12px}
+
+/* Harmonie premium illustrated independent controls, no slices/stretch. */
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) header>div:not(.arc-companion-message){display:none}
+html[lang="en"] body.ready[data-universe="harmony"]:not([data-universe="dark"]) header>div:not(.arc-companion-message){display:block}
+html[lang="en"] body.ready[data-universe="harmony"]:not([data-universe="dark"]) header h1{display:none}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) header.has-companion>img{width:min(55%,220px);max-width:220px;max-height:105px}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) :is(h2,#app>h3){width:min(100%,520px);min-height:54px;padding:8px 16%;border:0;background:var(--legacy-plate) center/contain no-repeat;color:var(--ink);text-shadow:0 1px 2px #000}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) :is(h2,#app>h3)::before,body.ready[data-universe="harmony"]:not([data-universe="dark"]) :is(h2,#app>h3)::after{content:none}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) :is(main,section,article,form,dialog){border-image-source:none}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) :is(main,section,article,form,dialog)::before,body.ready[data-universe="harmony"]:not([data-universe="dark"]) :is(main,section,article,form,dialog)::after{width:34px;height:34px;background:var(--legacy-corner) center/contain no-repeat}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) #app button:not(.fab):not(.wide):not(.arc-global-companion){background:var(--world-art-medium) center/contain no-repeat!important;border:0!important;border-image-source:none!important;box-shadow:none!important;border-radius:0;color:var(--ink);text-shadow:0 1px 2px #000}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) #app button:not(.fab):not(.wide):not(.arc-global-companion):is([aria-pressed=true],.active,.chosen,:active){background:var(--world-art-medium) center/contain no-repeat!important;filter:brightness(1.16);outline:1px solid var(--edge);outline-offset:-3px}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) #app button.wide:not(.fab){background:var(--legacy-plate) center/contain no-repeat!important;border:0!important;border-image-source:none!important;box-shadow:none!important;min-height:53px;color:var(--ink);text-shadow:0 1px 2px #000}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) #nav button:not(.fab){background:var(--legacy-tile) center/contain no-repeat!important;border:0!important;border-image-source:none!important;box-shadow:none!important;font-size:clamp(7px,1.75vw,10px);padding:4px 5px 8px;min-height:56px;gap:2px;color:var(--ink);text-shadow:0 1px 2px #000}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) #nav button.active{background:var(--legacy-tile) center/contain no-repeat!important;filter:brightness(1.16);outline:1px solid var(--edge);outline-offset:-3px}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) #nav button::before{width:18px;height:18px}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) .portrait-shell{aspect-ratio:1;border:0!important;border-image-source:none!important;overflow:visible;background:transparent;padding:0!important}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) .portrait-shell::after{background:var(--legacy-portrait-frame) center/contain no-repeat;border:0}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) .portrait-shell img{inset:12%;width:76%;height:76%;object-fit:contain;object-position:center;background:transparent}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) .fab.world-header-add{background:var(--legacy-tile) center/contain no-repeat!important;border:0;box-shadow:none}
+body.ready[data-universe="harmony"]:not([data-universe="dark"]) #app .calendar button:not(.fab){background:var(--legacy-tile) center/contain no-repeat!important}
+body.ready[data-universe="sakura"]:not([data-universe="dark"]) #nav button:not(.fab)::before{filter:brightness(.46) saturate(1.2)}
