@@ -30,7 +30,7 @@
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch {}
   let candidate;
   let syncTimer;
-  let syncedSignature;
+  let syncedSignature; let syncConfirmedAt=0; let syncFailed=false;
   let syncQueue = Promise.resolve();
   function scheduledEnabled(){
     return saved.scheduledEnabled??Boolean(saved.alarmMode||saved.dated?.ritual||saved.dated?.quest||saved.dated?.exploration);
@@ -54,7 +54,7 @@
       const signature=JSON.stringify([url,token,jobs]);
       if(signature!==syncedSignature){
         await request(url,'/v1/timed','PUT',token,{jobs});
-        syncedSignature=signature;
+        syncedSignature=signature; syncConfirmedAt=Date.now(); syncFailed=false; updateStatusBadge();
       }
     });
     syncQueue = run;
@@ -62,11 +62,11 @@
   }
   function sync(data) {
     if (!data || typeof data !== 'object') return;
-    candidate = data;
+    candidate = data; updateStatusBadge();
     if (!saved.token) return;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
-      flush().catch(() => {
+      flush().catch(() => { syncFailed=true; updateStatusBadge();
         if (modal?.open) {
           const status = modal.querySelector('[role=status]');
           if (status) status.textContent = 'Synchronisation des échéances non confirmée.';
@@ -78,7 +78,7 @@
     if (typeof window.ArcanumReminderCandidates === 'function') {
       sync(window.ArcanumReminderCandidates());
     } else if (saved.token && !saved.individualScheduleMigrated) {
-      flush().catch(() => {});
+      flush().catch(() => { syncFailed=true; updateStatusBadge();});
     }
   }
   window.addEventListener('arcanum:ready', fromApp);
@@ -91,7 +91,7 @@
 
   function persist(settings) {
     localStorage.setItem(STORE, JSON.stringify(settings));
-    saved = settings;
+    saved = settings; updateStatusBadge();
   }
 
   async function request(url, path, method = 'GET', token, data) {
@@ -368,5 +368,20 @@
     dialog.showModal();
   }
 
-  window.ArcanumNotifications = {show, sync};
+  function statusLabel(){
+  if(!scheduledEnabled())return 'Rappels d\u00e9sactiv\u00e9s';
+  if(!saved.token)return 'Rappels : application ouverte seulement';
+  if(!('Notification' in window)||Notification.permission!=='granted')return 'Rappels : autorisation Android \u00e0 v\u00e9rifier';
+  if(!navigator.onLine)return 'Rappels : connexion indisponible';
+  if(syncFailed)return 'Rappels : synchronisation non confirm\u00e9e';
+  if(!syncConfirmedAt||!candidate||JSON.stringify([saved.url,saved.token,timedJobs(candidate,effectiveDated())])!==syncedSignature)return 'Rappels : synchronisation en attente';
+  return 'Rappels en ligne synchronis\u00e9s';
+}
+function updateStatusBadge(){
+ const badge=document.getElementById('alarmStatusBadge');if(badge)badge.textContent=statusLabel();
+}
+window.addEventListener('offline',updateStatusBadge);
+window.addEventListener('online',updateStatusBadge);
+window.addEventListener('focus',updateStatusBadge);
+window.ArcanumNotifications={show,sync,statusLabel,updateStatusBadge};
 })();

@@ -6,3 +6,17 @@ header{display:block;text-align:center;border:0;padding:0 0 10px}header>img{disp
 html{background:#100d19}body{background:transparent!important}body::before{background-size:cover,cover!important;background-position:center,center!important}body:not(.ready)::before{display:none}
 
 body::before{display:none!important}#scene-layer{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(#100d1930,#100d1960),var(--scene);background-size:cover,cover;background-position:center;background-repeat:no-repeat}body:not(.ready) #scene-layer{display:none}body{isolation:isolate}body.ready .art-button:not(.fab){background:none!important;border:0!important;box-shadow:none!important}
+/* Daily dashboard, all universes */
+.daily-panel h3{text-align:left;margin:8px 0 12px}
+.daily-panel .wide{flex:1;min-width:140px;padding:12px}
+.daily-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.daily-card{padding:10px;margin:8px 0}
+.daily-card .actions{margin-top:8px}
+.daily-timeline{list-style:none;padding:0;margin:0}
+.timeline-row{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid #ffffff30}
+.timeline-row small{display:block;overflow-wrap:anywhere}
+.timeline-row strong{overflow-wrap:anywhere}
+.timeline-row time{font-weight:bold;font-variant-numeric:tabular-nums}
+.timeline-conflict{border-left:3px solid #e8b55d;padding-left:6px}
+.timeline-row button{min-width:44px;padding:6px}
+@media(max-width:350px){.timeline-row{grid-template-columns:50px minmax(0,1fr)}.timeline-row button{grid-column:2;justify-self:start}}

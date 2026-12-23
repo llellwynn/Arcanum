@@ -360,4 +360,62 @@ window.ArcanumInboxHost={
     return {imported:added.length,skipped:items.length-added.length};
   }
 };
+
+// V1.4: a compact daily view. No new persistence schema.
+function dailyPlan(tasks,events,now,rest=false,energy=3,minutes=60){
+  const max=now+minutes*60000;
+  const blocking=events.filter(x=>!x.done&&x.prepare<=now&&now<x.end);
+  const next=events.filter(x=>!x.done&&x.prepare>now).sort((a,b)=>a.prepare-b.prepare)[0];
+  const cutoff=Math.min(max,next?.prepare??Infinity);
+  const eligible=tasks.filter(x=>x.available&&(!rest||x.priority===3)&&x.effort<=energy&&now+x.minutes*60000<=cutoff);
+  eligible.sort((a,b)=>b.priority-a.priority||a.due.localeCompare(b.due)||a.minutes-b.minutes||a.id-b.id);
+  const nowTasks=blocking.length?[]:eligible.slice(0,3);
+  const ids=new Set(nowTasks.map(t=>t.id));
+  const later=tasks.filter(x=>!ids.has(x.id));
+  const timeline=[...events.flatMap(e=>[
+    ...(e.prepare<e.start?[{id:e.id,key:'prepare',at:e.prepare,end:e.start,name:e.name,done:e.done,date:e.date}]:[]),
+    {id:e.id,key:'event',at:e.start,end:e.end,name:e.name,done:e.done,date:e.date}
+  ]),...tasks.filter(t=>Number.isFinite(t.at)).map(t=>({id:t.id,key:'task',at:t.at,end:t.at+t.minutes*60000,name:t.name,done:false,date:t.due}))].sort((a,b)=>a.at-b.at||a.end-b.end);
+  for(const x of timeline)x.conflict=!x.done&&timeline.some(y=>y!==x&&!y.done&&!(y.id===x.id&&x.key!=='task'&&y.key!=='task')&&y.at<x.end&&x.at<y.end);
+  return {nowTasks,later,timeline,blocking,next};
+}
+let sanctuaryEnergy=3,sanctuaryMinutes=60;
+function quickTaskForm(){
+  $('app').innerHTML='<h2>Ajout rapide</h2><form id="quickForm"><label>Nom de la qu\u00eate<input name="name" required maxlength="200" autocomplete="off"></label><p class="muted">Aujourd\u2019hui, 15 minutes. Tous les d\u00e9tails restent modifiables.</p><button>Ajouter</button> <button type="button" class="secondary" onclick="quickTaskDetails()">Plus de d\u00e9tails</button> <button type="button" class="secondary" onclick="render()">Retour</button></form>';
+  const f=$('quickForm');
+  f.onsubmit=e=>{e.preventDefault();const name=f.elements.name.value.trim();if(!name){f.elements.name.focus();return}db.tasks.push({id:uid(),name,cat:cats[0],minutes:15,effort:2,priority:2,due:today(),time:'',freq:0,done:false});if(save())go('Sanctuaire');};
+  f.elements.name.focus();
+}
+function quickTaskDetails(){
+  const name=$('quickForm')?.elements.name.value||'';
+  taskForm('task');$('f').elements.name.value=name;
+}
+function dailyClock(ms){return new Date(ms).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+function sanctuaryData(){
+  const date=today(),tomorrow=plus(date,1),start=new Date(date+'T00:00').getTime(),finish=new Date(tomorrow+'T00:00').getTime();
+  const tasks=db.tasks.filter(t=>!t.done&&!t.paused&&(!t.project||db.projects.find(p=>p.id===t.project)?.status==='active')&&(t.mode==='free'||t.due<=date)).map(t=>({...t,available:available(t),at:t.mode!=='free'&&t.due===date&&isTime(t.time)?new Date(date+'T'+t.time).getTime():NaN}));
+  const events=[date,tomorrow].flatMap(d=>eventsOn(d).map(e=>{const start=eventStart(e,d);return {id:e.id,name:e.name,date:d,prepare:start-(e.prep+e.travel)*60000,start,end:new Date(d+'T'+e.end).getTime(),done:e.done.includes(d)}})).filter(e=>e.prepare<finish&&e.end>start);
+  return {date,start,finish,tasks,events,plan:dailyPlan(tasks,events,Date.now(),db.rest===date,sanctuaryEnergy,sanctuaryMinutes)};
+}
+function dailyTaskCard(t){return '<article class="quest daily-card"><div class="line"><strong>'+esc(t.name)+'</strong><span>'+t.minutes+' min</span></div><small>'+esc(t.cat)+(t.due<today()&&t.mode!=='free'?' \u00b7 En retard':'')+'</small><div class="line actions"><button onclick="complete('+t.id+')">Valider</button><button class="secondary" onclick="openConcentration('+t.id+')">Focus</button><button class="secondary" onclick="editTask('+t.id+')">Modifier</button></div></article>'}
+function renderSanctuary(){
+  const {date,start,finish,plan}=sanctuaryData(), logs=db.log.filter(x=>x.date===date&&x.xp>0);
+  const hero=$('app').querySelector('.hero'); if(!hero)return;
+  // Keep the universe's existing avatar/title; replace only the operational dashboard.
+  while(hero.nextSibling)hero.nextSibling.remove();
+  const upcoming=plan.timeline.filter(x=>x.at>=start&&x.at<finish);
+  const next=plan.next;
+  const eventStatus=plan.blocking.length?'<p role="status"><strong>Exploration en cours ou pr\u00e9paration :</strong> '+esc(plan.blocking[0].name)+'</p>':next?'<p role="status">Prochaine pr\u00e9paration : <strong>'+dailyClock(next.prepare)+'</strong> \u00b7 '+esc(next.name)+'</p>':'<p class="muted">Aucune autre exploration aujourd\u2019hui.</p>';
+  const nowCards=plan.nowTasks.map(dailyTaskCard).join('')||'<p class="muted">'+(plan.blocking.length?'Garde ce cr\u00e9neau pour ton exploration.':'Aucune qu\u00eate adapt\u00e9e pour le moment. Une pause est aussi possible.')+'</p>';
+  const rows=upcoming.map(x=>'<li class="timeline-row'+(x.conflict?' timeline-conflict':'')+'"><time>'+dailyClock(x.at)+'</time><span><strong>'+esc(x.name)+'</strong><small>'+(x.key==='prepare'?'Pr\u00e9paration et trajet':x.key==='event'?'Exploration':'Qu\u00eate / rituel')+(x.done?' \u00b7 Accompli':'')+(x.conflict?' \u00b7 Chevauchement':'')+'</small></span><button class="secondary" onclick="'+(x.key==='task'?'editTask('+x.id+')':'eventForm('+x.id+')')+'">Voir</button></li>').join('');
+  hero.insertAdjacentHTML('afterend','<section class="daily-panel"><div class="line"><button class="wide" onclick="quickTaskForm()">+ Qu\u00eate rapide</button><button class="secondary" onclick="addMenu()">Autres ajouts</button></div><h3>Maintenant</h3>'+eventStatus+'<div class="daily-filters"><label>\u00c9nergie<select id="dayEnergy"><option value="1">Faible</option><option value="2">Mod\u00e9r\u00e9e</option><option value="3">Forte</option></select></label><label>Temps disponible<select id="dayMinutes"><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option></select></label></div>'+nowCards+'</section><section class="daily-panel"><h3>Ensuite \u00b7 Planning du jour</h3>'+(rows?'<ol class="daily-timeline">'+rows+'</ol>':'<p class="muted">Aucun horaire programm\u00e9.</p>')+'<button class="secondary" onclick="go(\'Explorations\')">Ouvrir l\u2019agenda</button></section><details class="daily-panel"><summary>Plus tard / autres actions ('+plan.later.length+')</summary>'+cards(plan.later)+'</details><div class="line"><button onclick="oracle()">Oracle</button><button onclick="projects()">Campagnes</button><button onclick="openConcentration()">Focus</button><button class="secondary" onclick="window.ArcanumNotifications.show()">Alarmes</button></div><details><summary>Bilan du jour ('+logs.length+')</summary>'+logs.map(l=>'<article>'+esc(l.name)+' \u00b7 +'+l.xp+' XP</article>').join('')+'<p class="muted">Aucun XP perdu si une action reste \u00e0 faire.</p></details><button class="secondary" onclick="db.rest=db.rest===today()?\'\':today();save();render()">'+(db.rest===date?'Reprendre les suggestions':'Jour de repos')+'</button>');
+  hero.insertAdjacentHTML('beforeend','<small id="alarmStatusBadge" role="status"></small><small class="muted" style="display:block">V1.4</small>');
+  window.ArcanumNotifications?.updateStatusBadge?.();
+  $('dayEnergy').value=String(sanctuaryEnergy);$('dayMinutes').value=String(sanctuaryMinutes);
+  $('dayEnergy').onchange=e=>{sanctuaryEnergy=+e.target.value;render()};
+  $('dayMinutes').onchange=e=>{sanctuaryMinutes=+e.target.value;render()};
+}
+const renderDailyBase=render;
+render=function(){renderDailyBase();if(page==='Sanctuaire')renderSanctuary()};
+ 
 render();
