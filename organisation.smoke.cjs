@@ -1,0 +1,77 @@
+/* Run from repo root: CHROME_BIN=/path/to/chrome-headless-shell node organisation.smoke.cjs.
+   Optional dev dependency: Playwright. No live relay or user data. */
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const http=require('node:http');
+const path=require('node:path');
+const root=__dirname;
+const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webp':'image/webp','.png':'image/png'};
+(async()=>{
+  const server=http.createServer(async(req,res)=>{try{
+    let pathname=new URL(req.url,'http://127.0.0.1').pathname;if(pathname==='/')pathname='/index.html';
+    const p=path.resolve(root,'.'+decodeURIComponent(pathname));if(!p.startsWith(root+path.sep)){res.writeHead(403).end();return}
+    const data=await fs.readFile(p);res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'application/octet-stream'}).end(data)
+  }catch{res.writeHead(404).end()}});
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/';
+  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,headless:true,args:['--no-sandbox']});
+  try{
+    for(const lang of ['fr','en']){
+      const context=await browser.newContext({viewport:{width:393,height:873},acceptDownloads:true});
+      const page=await context.newPage();const errors=[];const dialogs=[],external=[];page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>{dialogs.push(d.message());d.accept()});page.on('request',r=>{if(!r.url().startsWith(url)&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))external.push(r.url())});
+      await context.route('**/*',r=>r.request().url().startsWith(url)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
+      await page.addInitScript(({lang})=>{localStorage.setItem('arcanum-ui-language',lang);localStorage.setItem('arcanum-character','dark')},{lang});
+      await page.goto(url);await page.waitForSelector('body.ready');await page.waitForFunction(()=>typeof arcMoodForm==='function'&&document.body.innerText.includes('V1.6 · Web'));
+      assert.equal(await page.evaluate(()=>typeof window.ArcanumAndroid),'undefined');
+      await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+      // Capture without date; plan into existing system with a separate real deadline.
+      await page.evaluate(()=>arcCapture());await page.fill('#capture input','Idée test');await page.locator('#capture button').click();
+      assert.equal(await page.evaluate(()=>db.inboxLocal.length),1);assert.equal(await page.evaluate(()=>db.tasks.length),0);
+      await page.evaluate(()=>arcPlanCapture(db.inboxLocal[0].id));await page.locator('#f [name=deadline]').fill(await page.evaluate(()=>plus(today(),2)));await page.locator('#f button:not([type=button])').first().click();
+      assert.equal(await page.evaluate(()=>db.tasks.length),1);assert.equal(await page.evaluate(()=>db.tasks[0].deadline),await page.evaluate(()=>plus(today(),2)));assert.equal(await page.evaluate(()=>db.inboxLocal.length),0);
+      // Optional shared familiar and one-action mode.
+      await page.evaluate(()=>oracle());assert.match(await page.locator('.companion-card').innerText(),/Edualc/);assert.equal(await page.locator('.companion-fox').count(),1);
+      await page.evaluate(()=>arcToggleSingle());assert.ok(await page.locator('.daily-card').count()<=1);
+      await page.evaluate(()=>go('Personnage'));await page.locator('#arcTutorialButton').click();assert.equal(await page.locator('#arcTutorial details').count(),10);await page.locator('#arcTutorial button').click();await page.locator('#companionForm input[name=enabled]').uncheck();await page.locator('#companionForm button').click();
+      await page.evaluate(()=>oracle());assert.equal(await page.locator('.companion-card').count(),0);
+      await page.evaluate(()=>{go('Personnage');db.companion.enabled=true;save();steps(db.tasks[0].id)});
+      // Guided step, small duration, distraction capture while timer continues.
+      await page.locator('#guidedStep').locator('..').evaluate(e=>e.open=true);await page.locator('#guidedStep input[name=name]').fill('Micro-action');await page.locator('#guidedStep input[name=minutes]').fill('3');await page.locator('#guidedStep button').click();
+      await page.evaluate(()=>arcFocusStep(db.tasks[0].id,0));assert.equal(await page.evaluate(()=>db.focus.limit),180000);
+      await page.locator('#focusCapture input').fill('Distraction test');await page.locator('#focusCapture button').click();assert.equal(await page.evaluate(()=>db.focus.running),true);assert.equal(await page.evaluate(()=>db.inboxLocal.length),1);
+      await page.evaluate(()=>{db.focus.started-=120000;arcFinishStep()});assert.equal(await page.evaluate(()=>db.tasks[0].steps[0].done),true);assert.equal(await page.evaluate(()=>db.durations[0].actual),2);
+      await page.evaluate(()=>{window.prompt=()=> '7';arcManualDuration(db.tasks[0].id);arcTimeReview(7)});assert.match(await page.locator('#app').innerText(),/7 min/);
+      // Quick ritual template, custom interval, optional time; no implicit creation.
+      await page.evaluate(()=>arcQuickRitual());await page.locator('[data-preset="1"]').click();assert.equal(await page.evaluate(()=>db.tasks.length),1);assert.equal(await page.locator('[name=repeat]').inputValue(),'weekly');
+      await page.locator('[name=repeat]').selectOption('custom');await page.locator('[name=interval]').fill('9');await page.locator('[name=time]').fill('09:15');await page.locator('#quickRitualForm details').evaluate(e=>e.open=true);await page.locator('[name=date]').fill(await page.evaluate(()=>plus(today(),1)));await page.locator('#quickRitualForm button').first().click();
+      assert.equal(await page.evaluate(()=>db.tasks.length),2);assert.equal(await page.evaluate(()=>db.tasks[1].freq),9);assert.equal(await page.evaluate(()=>db.tasks[1].time),'09:15');assert.equal(await page.evaluate(()=>db.tasks[1].mode),'fixed');
+      // Exact everyday date only and completed exploration no preparation.
+      await page.evaluate(()=>{db.events.push({id:uid(),name:'Événement accompli test',date:today(),start:'09:00',end:'10:00',kind:'Rendez-vous',place:'',prep:20,travel:10,repeat:'none',notes:'',done:[today()]});save();go('Sanctuaire')});
+      assert.equal(await page.locator('.event-completed').count(),1);
+      await page.evaluate(()=>eventForm(db.events[0].id));assert.equal(await page.locator('#ef [name=domain]').inputValue(),'');assert.equal(await page.locator('#ef [name=domain] option[value=Famille]').count(),1);
+      await page.evaluate(()=>window.prompt=()=> 'Projets & Famille');await page.locator('#ef .new-domain').click();assert.equal(await page.locator('#ef [name=domain]').inputValue(),'Projets & Famille');await page.locator('#ef button').filter({hasText:lang==='fr'?'Enregistrer':'Save'}).click();
+      assert.equal(await page.evaluate(()=>db.events[0].domain),'Projets & Famille');await page.evaluate(()=>taskForm('task'));assert.equal(await page.locator('#f [name=cat] option[value="Projets & Famille"]').count(),1);await page.evaluate(()=>go('Sanctuaire'));assert.match(await page.locator('.event-completed').innerText(),/Projets & Famille/);assert.equal(await page.locator('.event-completed').innerText().then(x=>/préparation|preparation/i.test(x)),false);
+      const upcoming=await page.evaluate(()=>db.tasks[1].name);assert.equal(await page.locator('#app').innerText().then(x=>x.includes(upcoming)),false);
+      await page.evaluate(()=>arcWeekly());assert.equal(await page.locator('#app').innerText().then(x=>x.includes(upcoming)),true);
+      // Web push settings untouched; only original permissible reminder payload.
+      const candidate=await page.evaluate(()=>ArcanumReminderCandidates());
+      assert.ok(candidate.ritual.length>=1);
+      await page.evaluate(()=>window.ArcanumNotifications.show());assert.equal(await page.locator('dialog[open]').count(),1);
+      await page.locator('dialog[open] button').first().click();
+      // Mood and optional note/context, export with/without notes on user action only.
+      await page.evaluate(()=>arcMoodForm());await page.locator('[name=mood][value="4"]').check();await page.locator('[name=energy]').selectOption('3');await page.locator('[name=stress]').selectOption('2');await page.locator('[name=activity]').fill('Contexte fictif');await page.locator('[name=note]').fill('Note fictive privée');await page.locator('#moodform button').first().click();
+      assert.equal(await page.evaluate(()=>db.moods[0].mood),4);
+      await page.evaluate(()=>arcMoodReport(7));assert.match(await page.locator('#app').innerText(),/1 \/ 7/);
+      const d1=page.waitForEvent('download');await page.evaluate(()=>arcMoodExport(7,false));const text1=await fs.readFile(await (await d1).path(),'utf8');assert.equal(text1.includes('Note fictive privée'),false);assert.equal(text1.includes('Contexte fictif'),false);
+      const d2=page.waitForEvent('download');await page.evaluate(()=>arcMoodExport(7,true));const text2=await fs.readFile(await (await d2).path(),'utf8');assert.match(text2,/Note fictive privée/);
+      await page.evaluate(()=>arcReflection());await page.locator('[name=help]').fill('Pause fictive');await page.locator('[name=next]').fill('Prochain pas');await page.locator('#reflection button').first().click();
+      await page.evaluate(()=>go('Chroniques'));
+      const dl=page.waitForEvent('download');await page.evaluate(()=>exportData());const backupText=await fs.readFile(await (await dl).path(),'utf8');const backup=JSON.parse(backupText);assert.equal(backup.data.moods.length,1);assert.equal(backup.data.reflections.length,1);assert.equal(backup.data.companion.name,'Edualc');
+      await page.evaluate(async t=>{await restoreData({files:[{text:async()=>t}],value:'backup.json'})},backupText);assert.equal(await page.evaluate(()=>db.moods.length),1);assert.ok(dialogs.some(x=>x.includes('1 → 1')));
+      await context.setOffline(true);await page.reload();await page.waitForSelector('body.ready');await page.waitForFunction(()=>document.body.innerText.includes('V1.6 · Web'));assert.equal(await page.evaluate(()=>db.moods[0].mood),4);
+      assert.equal(errors.length,0,errors.join('\n'));assert.equal(external.length,0,external.join('\n'));
+      console.log('PASS '+lang+' · no bridge, offline SW, capture/planification/échéance, familier, étapes/Focus, rituel rapide, domaines et durées, ordre du jour, alarmes Web, humeur et exports/restauration');
+      await context.close();
+    }
+  }finally{await browser.close();await new Promise(r=>server.close(r))}
+})().catch(e=>{console.error(e);process.exit(1)});
