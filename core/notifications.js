@@ -12,7 +12,7 @@
       if (!dated?.[kind] || !Array.isArray(candidate?.[kind])) continue;
       for (const value of candidate[kind]) {
         let at = value;
-        if (kind === 'ritual' || kind === 'quest') {
+        if ((kind === 'ritual' || kind === 'quest') && typeof value !== 'number') {
           if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
               !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(dated[kind])) continue;
           const date = new Date(value + 'T' + dated[kind] + ':00');
@@ -41,12 +41,15 @@
   let syncTimer;
   let syncedSignature;
   let syncQueue = Promise.resolve();
+  function effectiveDated() {
+    return saved.alarmMode ? {...saved.dated, ritual:saved.dated?.ritual||true, exploration:true} : saved.dated||{};
+  }
   function flush() {
     clearTimeout(syncTimer);
     const run = syncQueue.catch(() => {}).then(async () => {
       if (!saved.token || (!candidate && !saved.clearTimed)) return;
-      const clearing = saved.clearTimed && !Object.keys(saved.dated || {}).length;
-      const jobs = timedJobs(candidate, saved.dated);
+      const clearing = saved.clearTimed && !Object.keys(effectiveDated()).length;
+      const jobs = timedJobs(candidate, effectiveDated());
       const token = saved.token, url = saved.url;
       const signature = JSON.stringify([saved.url, saved.token, jobs]);
       if (signature !== syncedSignature || clearing) {
@@ -54,7 +57,7 @@
         syncedSignature = signature;
       }
       if (clearing && saved.token === token && saved.clearTimed &&
-          !Object.keys(saved.dated || {}).length) persist({...saved, clearTimed: false});
+          !Object.keys(effectiveDated()).length) persist({...saved, clearTimed: false});
     });
     syncQueue = run;
     return run;
@@ -62,7 +65,7 @@
   function sync(data) {
     if (!data || typeof data !== 'object') return;
     candidate = data;
-    if (!saved.token || !Object.keys(saved.dated || {}).length) return;
+    if (!saved.token || !Object.keys(effectiveDated()).length) return;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
       flush().catch(() => {
@@ -74,10 +77,9 @@
     }, 350);
   }
   function fromApp() {
-    if (!saved.token) return;
-    if (Object.keys(saved.dated || {}).length && typeof window.ArcanumReminderCandidates === 'function') {
+    if ((saved.alarmMode || Object.keys(saved.dated || {}).length) && typeof window.ArcanumReminderCandidates === 'function') {
       sync(window.ArcanumReminderCandidates());
-    } else if (saved.clearTimed) {
+    } else if (saved.token && saved.clearTimed) {
       flush().catch(() => {});
     }
   }
@@ -152,7 +154,8 @@
       if (typeof token !== 'string' || !/^[\w-]{43}$/.test(token)) {
         throw new Error('Ce relais ne confirme pas l’inscription.');
       }
-      persist({url, token});
+      persist({...saved,url, token});
+      fromApp();
     } catch (error) {
       if (token) await request(url, '/v1/device', 'DELETE', token).catch(() => {});
       await sub.unsubscribe();
@@ -169,7 +172,7 @@
     const reg = await navigator.serviceWorker.getRegistration();
     const sub = await reg?.pushManager.getSubscription();
     if (sub) await sub.unsubscribe();
-    persist({});
+    persist({alarmMode:Boolean(saved.alarmMode)});
     syncedSignature = undefined;
   }
 
@@ -187,6 +190,64 @@
     return node;
   }
 
+  const ALARM_PREF='arc-alarm-prefs';
+  let alarmDialog, alarmQueue=[];
+  const SEEN='arcanum-alarm-seen-v1';
+  function rememberAlarm(job){
+    let seen={};try{seen=JSON.parse(localStorage.getItem(SEEN))||{}}catch{}
+    const cutoff=Date.now()-3*864e5;
+    for(const [k,v] of Object.entries(seen))if(v<cutoff)delete seen[k];
+    const key=job.kind+':'+job.id+':'+job.at;
+    if(seen[key])return false;
+    seen[key]=job.at;
+    try{localStorage.setItem(SEEN,JSON.stringify(seen))}catch{}
+    return true;
+  }
+  async function saveAlarmPreference(){
+    if(!('caches' in window))return;
+    const cache=await caches.open(ALARM_PREF);
+    await cache.put(new URL('./alarm-preference',location.href),new Response(JSON.stringify({enabled:!!saved.alarmMode}),{headers:{'Content-Type':'application/json'}}));
+  }
+  function showNextAlarm(){
+    if(alarmDialog?.open||!alarmQueue.length||document.visibilityState==='hidden')return;
+    const job=alarmQueue.shift();
+    alarmDialog=elt('dialog',document.body);
+    alarmDialog.setAttribute('aria-label','Alarme Arcanum');
+    Object.assign(alarmDialog.style,{width:'min(90vw, 28rem)',padding:'1.5rem',border:'2px solid #e8ba63',background:'#24192f',color:'#fff',textAlign:'center',boxSizing:'border-box'});
+    elt('h2',alarmDialog,{textContent:'⏰ '+(job.kind==='exploration'?'Préparation':job.kind==='test'?'Test alarme':'Rituel')});
+    elt('p',alarmDialog,{textContent:job.name});
+    elt('p',alarmDialog,{textContent:job.kind==='exploration'?'Il est temps de te préparer.':'Le moment est venu.'});
+    elt('button',alarmDialog,{textContent:'Arrêter l’alerte',onclick:()=>alarmDialog.close()});
+    alarmDialog.addEventListener('close',()=>{alarmDialog.remove();alarmDialog=null;showNextAlarm()},{once:true});
+    alarmDialog.showModal();
+  }
+  async function systemAlarm(job){
+    if(!('Notification' in window)||Notification.permission!=='granted')return false;
+    const reg=await navigator.serviceWorker.getRegistration();
+    if(!reg?.active)return false;
+    await reg.showNotification('⏰ Arcanum · '+(job.kind==='exploration'?'Préparation':job.kind==='test'?'Test alarme':'Rituel'),{
+      body:job.name,icon:'icon-192.png',tag:'arcanum-alarm-'+job.kind+'-'+job.id+'-'+job.at,
+      requireInteraction:true,silent:false,data:{arcanumReminder:true,kind:job.kind},actions:[{action:'open',title:'Ouvrir Arcanum'}]
+    });
+    return true;
+  }
+  function pollAlarms(){
+    if(!saved.alarmMode||typeof window.ArcanumReminderCandidates!=='function')return;
+    const now=Date.now();
+    const jobs=window.ArcanumReminderCandidates().alarms||[];
+    for(const job of jobs){
+      if(job.at>now||job.at<now-300000||!rememberAlarm(job))continue;
+      alarmQueue.push(job);
+      // A configured relay sends its own notification; do not duplicate it.
+      if(!saved.token||!syncedSignature)systemAlarm(job).catch(()=>{});
+    }
+    showNextAlarm();
+  }
+  window.addEventListener('arcanum:ready',()=>{saveAlarmPreference().catch(()=>{});pollAlarms()});
+  window.addEventListener('arcanum:datachange',pollAlarms);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){fromApp();pollAlarms()}});
+  setInterval(pollAlarms,15000);
+  setInterval(fromApp,3600000);
   function show() {
     if (busy) return;
     modal?.remove();
@@ -226,6 +287,30 @@
     }
     function fill() {
       form.replaceChildren();
+      elt('h3',form,{textContent:'Mode alarme'});
+      elt('p',form,{textContent:'Alertes renforcées aux heures de tes rituels et à la préparation des explorations. Son et vibration suivent les réglages de notification du téléphone. Une alarme native (Horloge) n’est pas disponible dans une application web. En arrière-plan, le relais activé et une connexion restent nécessaires.'});
+      const alarmLabel=elt('label',form,{});
+      const alarmToggle=elt('input',alarmLabel,{type:'checkbox',checked:!!saved.alarmMode});
+      alarmLabel.append(' Activer le mode alarme');
+      button(form,'Enregistrer le mode alarme',async()=>{
+        if(alarmToggle.checked&&'Notification' in window&&Notification.permission!=='granted')await Notification.requestPermission();
+        const disabling=!!saved.alarmMode&&!alarmToggle.checked;
+        if(disabling){alarmQueue=[];if(alarmDialog?.open)alarmDialog.close()}
+        persist({...saved,alarmMode:alarmToggle.checked,clearTimed:disabling&&!Object.keys(saved.dated||{}).length});
+        await saveAlarmPreference();
+        fromApp();
+        if(saved.token){await flush();return 'Mode alarme enregistré et horaires synchronisés.'}
+        return alarmToggle.checked?'Mode alarme actif lorsque l’application est ouverte. Active le relais pour les rappels écran verrouillé.':'Mode alarme désactivé.';
+      });
+      button(form,'Tester l’alerte',async()=>{
+        if('Notification' in window&&Notification.permission!=='granted')await Notification.requestPermission();
+        const job={kind:'test',id:0,at:Date.now(),name:'Ceci est un test du mode alarme.'};
+        const shown=await systemAlarm(job);
+        alarmQueue.push(job);
+        showNextAlarm();
+        return shown?'Alerte envoyée. Vérifie le son dans les réglages Android.':'Alerte visuelle uniquement : notifications système indisponibles ou refusées.';
+      });
+      elt('p',form,{textContent:'Android : Paramètres → Notifications → Notifications des applications → Arcanum (ou Chrome) → catégorie de notifications → Son.'});
       if (!capable()) {
         elt('p', form, {textContent: 'Ce navigateur ne prend pas en charge les notifications push dans ce contexte.'});
         return;
@@ -235,6 +320,7 @@
           button(form, 'Activer les notifications', async () => {
             await enable(configuredRelay, guidedInvite);
             guidedInvite = '';
+            fromApp();
             fill();
             return 'Notifications activées. Aucun rappel n’est programmé.';
           });
@@ -273,10 +359,10 @@
         fields[kind] = {toggle, time};
       }
       elt('h3', form, {textContent: 'Rappels liés aux échéances'});
-      elt('p', form, {textContent: 'Les explorations rappellent le départ prévu, trajet et préparation déduits. Focus prévient à la fin d’une session active.'});
+      elt('p', form, {textContent: 'Les rituels utilisent leur heure individuelle si renseignée, sinon l’horaire de secours ci-dessous. Les explorations rappellent l’heure de préparation (trajet et préparation déduits). Focus prévient à la fin d’une session active.'});
       const datedFields = {};
       for (const [kind, text] of Object.entries({
-        ritual: 'Rituels datés', quest: 'Quêtes datées', exploration: 'Départ des explorations',
+        ritual: 'Rituels datés', quest: 'Quêtes datées', exploration: 'Préparation des explorations',
         focus: 'Fin du Focus'
       })) {
         const row = elt('div', form);
@@ -284,7 +370,7 @@
         const toggle = elt('input', label, {type: 'checkbox', checked: Boolean(saved.dated?.[kind])});
         label.append(' ' + text + ' ');
         const time = kind === 'ritual' || kind === 'quest'
-          ? elt('input', row, {type: 'time', value: saved.dated?.[kind] || '09:00'})
+          ? elt('input', row, {type: 'time', value: typeof saved.dated?.[kind]==='string'?saved.dated[kind]:'09:00'})
           : null;
         time?.setAttribute('aria-label', 'Heure du rappel : ' + text);
         datedFields[kind] = {toggle, time};
@@ -304,7 +390,7 @@
           dated[kind] = time?.value || true;
         }
         await request(saved.url, '/v1/jobs', 'PUT', saved.token, {jobs: dailyJobs()});
-        persist({...saved, dated, clearTimed: !Object.keys(dated).length &&
+        persist({...saved, dated, clearTimed: !saved.alarmMode && !Object.keys(dated).length &&
           (saved.clearTimed || Boolean(Object.keys(saved.dated || {}).length))});
         fromApp();
         if (!candidate && Object.keys(dated).length) return 'Réglages enregistrés. Ouvre ton univers pour programmer ses prochaines échéances.';
