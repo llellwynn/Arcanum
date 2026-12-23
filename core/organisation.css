@@ -38,3 +38,8 @@ body.ready header .arc-global-companion:focus-visible{outline:2px solid #fff;out
 .companion-fox{width:72px;height:76px;object-fit:contain}
 @keyframes arc-familiar-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.025)}}
 @media (prefers-reduced-motion:reduce){.arc-global-companion img{animation:none!important}}
+
+/* A calm, contextual message remains in flow below the fox on every screen. */
+body.ready header.has-companion{flex-wrap:wrap;row-gap:5px}
+body.ready header .arc-companion-message{position:relative;flex:0 1 100%;width:min(100%,360px);max-width:360px;box-sizing:border-box;margin:0 0 2px auto;padding:6px 10px;text-align:left;color:var(--ink,#fff);background:var(--panel,#21142e);border:1px solid var(--edge,#b79bd8);border-radius:11px;font:0.83rem/1.35 system-ui,sans-serif;overflow-wrap:anywhere;box-shadow:none;text-shadow:none}
+body.ready header .arc-companion-message::before{content:"";position:absolute;top:-5px;right:26px;width:8px;height:8px;transform:rotate(45deg);background:var(--panel,#21142e);border-left:1px solid var(--edge,#b79bd8);border-top:1px solid var(--edge,#b79bd8);pointer-events:none}
