@@ -326,7 +326,11 @@
   " PO": " GP",
   "L'Arcaniste": "The Arcanist",
   "C’est le moment de te préparer ou de te déplacer pour ton exploration.": "It's time to get ready or travel to your exploration.",
-  "Une exploration est en cours. Reviens après sa fin.": "An exploration is underway. Return when it ends."
+  "Une exploration est en cours. Reviens après sa fin.": "An exploration is underway. Return when it ends.",
+  "Rituels du jour": "Today’s rituals",
+  "L’Ordre du jour": "Order of the day",
+  "Sans horaire": "No set time",
+  "Rien de programmé aujourd’hui.": "Nothing scheduled today."
 };
  const KEY='arcanum-ui-language';let lang='fr';try{lang=localStorage.getItem(KEY)==='en'?'en':'fr'}catch{}
  function tr(s){if(lang!=='en'||typeof s!=='string')return s;const n=s.replace(/'/g,'’');return Object.hasOwn(EN,s)?EN[s]:Object.hasOwn(EN,n)?EN[n]:s}
