@@ -1,0 +1,10 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync(require('node:path').join(__dirname,'core/moteur.js'),'utf8');
+const ctx={};vm.runInNewContext(source.slice(source.indexOf('function dailyPlan('),source.indexOf('let sanctuaryEnergy=')),ctx);
+const now=new Date('2026-12-23T09:00:00').getTime();
+const t=(id,minutes,priority=2,effort=1,available=true)=>({id,minutes,priority,effort,available,due:'2026-12-23',name:'test'});
+const e=(id,prepare,start,end)=>({id,prepare:now+prepare*60000,start:now+start*60000,end:now+end*60000,name:'test',date:'2026-12-23'});
+test('max three relevant tasks, priority and effort filters',()=>{const p=ctx.dailyPlan([t(1,10),t(2,10,3),t(3,10),t(4,10),t(5,10,3,3),t(6,10,3,1,false)],[],now,false,1,15);assert.deepEqual(Array.from(p.nowTasks,x=>x.id),[2,1,3]);assert.equal(p.later.length,3)});
+test('preparation and travel prevent suggestions that cannot fit',()=>{const p=ctx.dailyPlan([t(1,15),t(2,30)], [e(4,20,40,60)],now);assert.deepEqual(Array.from(p.nowTasks,x=>x.id),[1]);assert.equal(p.next.id,4);assert.equal(ctx.dailyPlan([t(1,10)],[e(4,-5,20,40)],now).nowTasks.length,0)});
+test('overlapping appointments and timed tasks visible, adjacent not marked',()=>{const p=ctx.dailyPlan([{...t(1,15),at:now+30*60000}], [e(2,10,30,45),e(3,45,50,60)],now);assert.equal(p.timeline.find(x=>x.key==='task').conflict,true);assert.equal(p.timeline.find(x=>x.id===3&&x.key==='prepare').conflict,false);assert.equal(p.timeline.find(x=>x.id===2&&x.key==='prepare').conflict,false)});
+test('rest mode preserves urgently needed tasks only',()=>assert.deepEqual(Array.from(ctx.dailyPlan([t(1,5,3),t(2,5)],[],now,true).nowTasks,x=>x.id),[1]));
