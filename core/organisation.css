@@ -94,3 +94,9 @@ body.ready header .arc-companion-message::before{content:"";position:absolute;to
 .arc-stress-key{border-color:var(--stress-color)}
 .arc-mood-stress-axis{fill:var(--stress-color)}
 .arc-mood-axes span:last-child{color:var(--stress-color)}
+
+.arc-mood-image-export{display:grid;grid-template-columns:1fr;gap:6px;margin:9px 0;padding:8px 0;border-top:1px solid #8885}
+.arc-mood-image-export label{margin:0;font-size:.81rem}
+.arc-mood-image-export input{box-sizing:border-box;width:100%;margin:4px 0 0}
+.arc-mood-image-export button{width:100%;min-height:40px;margin:0}
+.arc-mood-image-export small:empty{display:none}
