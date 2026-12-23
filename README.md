@@ -1,4 +1,4 @@
-# Arcanum V1.3.1 — rappels aux heures programmées
+# Arcanum V1.7 — six univers originaux
 
 Arcanum est une application web locale et installable. Le choix du personnage et les données de l’utilisateur restent propres à son navigateur. Cette copie conserve la clé de sauvegarde `arcanum-data` et garde la compatibilité avec les exports V1.1.
 
@@ -6,7 +6,7 @@ Arcanum est une application web locale et installable. Le choix du personnage et
 
 1. Dans la V1.1 installée, ouvrir **Chroniques → Exporter** et conserver le fichier de sauvegarde.
 2. Tester cette version sous une **origine différente** de la version en ligne (autre hôte ou port, pas seulement un autre dossier du même site). Importer une copie dans cette version de test si nécessaire. Pour vérifier hors ligne, effectuer au moins un chargement connecté avant de couper le réseau.
-3. Vérifier la navigation et la saisie sur le téléphone, dans les quatre univers. En particulier : pouvoir atteindre **Enregistrer** dans Campagnes, reporter une seule occurrence d’un rituel fixe, annuler une suppression, et vérifier que l’Oracle ne propose pas de quête pendant une exploration.
+3. Vérifier la navigation et la saisie sur le téléphone, dans les six univers. En particulier : pouvoir atteindre **Enregistrer** dans Campagnes, reporter une seule occurrence d’un rituel fixe, annuler une suppression, et vérifier que l’Oracle ne propose pas de quête pendant une exploration.
 4. Mettre à jour la version en ligne seulement après validation. Publier à la racine GitHub Pages comme pour la V1.1 ; le répertoire `push-server/` est un service séparé et **ne doit pas être publié comme site statique**. Ne jamais déposer de clés privées, fichiers de configuration secrets ou sauvegardes personnelles sur GitHub.
 
 ## Nouveautés de la V1.3

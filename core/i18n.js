@@ -185,7 +185,7 @@
   "Renommer": "Rename",
   "Changer de personnage": "Change character",
   "Choisissez votre personnage": "Choose your character",
-  "Votre progression reste commune aux quatre univers.": "Your progress is shared across all four worlds.",
+  "Votre progression reste commune aux six univers.": "Your progress is shared across all six worlds.",
   "Compétences": "Skills",
   "Progression des rangs": "Rank progression",
   "Nouveau rang !": "New rank!",
