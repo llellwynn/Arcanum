@@ -86,7 +86,7 @@
   } catch { /* Inbox can work without storing a connection. */ }
   function persist() { try { root.localStorage.setItem(configKey, JSON.stringify(config)); } catch {} }
   function field(name) { return dialog.querySelector('[data-inbox="' + name + '"]'); }
-  function setStatus(message) { field('status').textContent = message; }
+  function setStatus(message) { field('status').textContent = arcTr(message); }
   function authorized() { return Boolean(token && Date.now() < expiry); }
   function refreshControls() {
     field('choose').disabled = busy || !authorized();
@@ -254,28 +254,28 @@
       dialog.id = 'arcanum-inbox';
       dialog.setAttribute('aria-labelledby', 'arcanum-inbox-label');
       dialog.innerHTML = `
-        <h2 id="arcanum-inbox-label">Boîte de quêtes</h2>
-        <p>Ajoute de nouvelles quêtes sans transmettre ton Grimoire ni tes quêtes actuelles.</p>
-        <p>L’ajout automatique depuis le chat n’est pas encore disponible. Rien à configurer pour utiliser Arcanum.</p>
+        <h2 id="arcanum-inbox-label" data-arc-l10n>Boîte de quêtes</h2>
+        <p data-arc-l10n>Ajoute de nouvelles quêtes sans transmettre ton Grimoire ni tes quêtes actuelles.</p>
+        <p data-arc-l10n>L’ajout automatique depuis le chat n’est pas encore disponible. Rien à configurer pour utiliser Arcanum.</p>
         <details>
-          <summary>Imports manuels et réglages techniques (facultatifs)</summary>
+          <summary data-arc-l10n>Imports manuels et réglages techniques (facultatifs)</summary>
           <label>Importer un fichier JSON
             <input type="file" accept=".json,application/json" data-inbox="file">
           </label>
-          <p>Configuration avancée. Choisis une feuille réservée aux nouvelles quêtes. Ne la publie pas. L’assistant doit être connecté à ton compte séparément pour pouvoir y écrire.</p>
-          <label>ID client Web <input data-inbox="clientId" autocomplete="off" spellcheck="false"></label>
-          <label>Clé API publique du navigateur <input data-inbox="apiKey" autocomplete="off" spellcheck="false"></label>
-          <label>Numéro du projet Google Cloud <input data-inbox="project" inputmode="numeric" autocomplete="off"></label>
+          <p data-arc-l10n>Configuration avancée. Choisis une feuille réservée aux nouvelles quêtes. Ne la publie pas. L’assistant doit être connecté à ton compte séparément pour pouvoir y écrire.</p>
+          <label data-arc-l10n>ID client Web <input data-inbox="clientId" autocomplete="off" spellcheck="false"></label>
+          <label data-arc-l10n>Clé API publique du navigateur <input data-inbox="apiKey" autocomplete="off" spellcheck="false"></label>
+          <label data-arc-l10n>Numéro du projet Google Cloud <input data-inbox="project" inputmode="numeric" autocomplete="off"></label>
           <div class="arcanum-inbox-actions">
-            <button type="button" data-inbox="connect">Se connecter à Google</button>
-            <button type="button" data-inbox="choose">Choisir une feuille</button>
-            <button type="button" data-inbox="sync">Importer de la feuille</button>
-            <button type="button" data-inbox="disconnect">Oublier la feuille</button>
+            <button type="button" data-inbox="connect" data-arc-l10n>Se connecter à Google</button>
+            <button type="button" data-inbox="choose" data-arc-l10n>Choisir une feuille</button>
+            <button type="button" data-inbox="sync" data-arc-l10n>Importer de la feuille</button>
+            <button type="button" data-inbox="disconnect" data-arc-l10n>Oublier la feuille</button>
           </div>
-          <p>La session Google reste en mémoire tant que cette page est ouverte. Retire l’autorisation côté Google si tu veux la révoquer.</p>
+          <p data-arc-l10n>La session Google reste en mémoire tant que cette page est ouverte. Retire l’autorisation côté Google si tu veux la révoquer.</p>
         </details>
         <p data-inbox="status" role="status" aria-live="polite"></p>
-        <form method="dialog"><button type="submit">Fermer</button></form>
+        <form method="dialog"><button type="submit" data-arc-l10n>Fermer</button></form>
       `;
       doc.body.append(dialog);
       for (const name of ['clientId', 'apiKey', 'project']) field(name).value = config[name] || '';
