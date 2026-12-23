@@ -43,3 +43,54 @@ body.ready header .arc-global-companion:focus-visible{outline:2px solid #fff;out
 body.ready header.has-companion{flex-wrap:wrap;row-gap:5px}
 body.ready header .arc-companion-message{position:relative;flex:0 1 100%;width:min(100%,360px);max-width:360px;box-sizing:border-box;margin:0 0 2px auto;padding:6px 10px;text-align:left;color:var(--ink,#fff);background:var(--panel,#21142e);border:1px solid var(--edge,#b79bd8);border-radius:11px;font:0.83rem/1.35 system-ui,sans-serif;overflow-wrap:anywhere;box-shadow:none;text-shadow:none}
 body.ready header .arc-companion-message::before{content:"";position:absolute;top:-5px;right:26px;width:8px;height:8px;transform:rotate(45deg);background:var(--panel,#21142e);border-left:1px solid var(--edge,#b79bd8);border-top:1px solid var(--edge,#b79bd8);pointer-events:none}
+
+
+/* Mood chronology: actual observation points; connecting strokes are visual only. */
+.arc-mood-panel{padding:10px!important;border-radius:16px}
+.arc-mood-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}
+.arc-mood-tabs button{min-width:0;font-size:.81rem;padding:8px 4px;min-height:40px}
+.arc-mood-tabs button[aria-pressed=true]{outline:1px solid currentColor;outline-offset:-3px}
+.arc-mood-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.arc-mood-range label{font-size:.77rem;min-width:0;margin:0}
+.arc-mood-range input{box-sizing:border-box;min-width:0;width:100%;font-size:.82rem;padding-inline:5px}
+.arc-mood-range button{grid-column:1/-1;font-size:.8rem;margin:0;min-height:32px;padding:5px}
+.arc-mood-period{font-size:.84rem;text-align:center;margin:10px 0}
+.arc-mood-legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:.82rem;margin:6px 0}
+.arc-mood-legend i{display:inline-block;width:25px;margin-right:5px;vertical-align:middle}
+.arc-mood-key{border-top:2px solid #d1b3ff;background:#a98ad7aa;height:9px}
+.arc-stress-key{border-top:3px dotted #efab87}
+.arc-energy-key{border-top:2px dashed #72d9c6}
+.arc-mood-axes{display:flex;justify-content:space-between;font-size:.72rem;padding:0 6px}
+.arc-mood-axes span:last-child{color:#efab87}
+.arc-mood-chart{display:block;width:100%;height:auto;max-width:640px;margin:auto;overflow:visible}
+.arc-mood-grid{stroke:currentColor;opacity:.17;stroke-width:1}
+.arc-mood-axis,.arc-mood-date{fill:currentColor;font:11px system-ui,sans-serif}
+.arc-mood-axis{font-size:15px}
+.arc-mood-date,.arc-mood-stress-axis{font:10px system-ui,sans-serif}
+.arc-mood-stress-axis{fill:#efab87}
+.arc-mood-curve{stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.arc-mood-mood-curve{stroke:#d1b3ff}.arc-mood-stress-curve{stroke:#efab87;stroke-dasharray:1 5}
+.arc-mood-energy-curve{stroke:#72d9c6;stroke-dasharray:5 4}
+.arc-mood-point{stroke:#383044;stroke-width:1.2}
+.arc-mood-mood-point{fill:#d1b3ff}.arc-mood-stress-point{fill:#efab87}.arc-mood-energy-point{fill:#72d9c6}
+.arc-mood-coverage{display:block;text-align:center;margin:0 0 10px;font-size:.73rem}
+.arc-mood-empty{text-align:center;padding:24px 4px}
+.arc-mood-energy{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #8885;padding-top:8px;font-size:.8rem;gap:5px}
+.arc-mood-energy button{font-size:.8rem;min-height:35px;padding:5px 10px}
+.arc-mood-values,.arc-mood-journal{margin:10px 0}
+.arc-mood-values table{width:100%;border-collapse:collapse;font-size:.75rem;text-align:left}
+.arc-mood-values td,.arc-mood-values th{padding:4px;border-bottom:1px solid #8883;overflow-wrap:anywhere}
+.arc-mood-export{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.arc-mood-export button{flex:1;min-width:0;font-size:.81rem;padding-inline:5px}
+
+.arc-mood-panel{--mood-color:color-mix(in srgb,var(--accent,#a875e9) 70%,white);--stress-color:#ffbe91;--energy-color:#72d9c6}
+.arc-mood-key{border-color:var(--mood-color);background:color-mix(in srgb,var(--mood-color) 45%,transparent)}
+.arc-mood-area{fill:url(#arcMoodFill)}
+#arcMoodFill stop{stop-color:var(--mood-color)}
+.arc-mood-mood-curve{stroke:var(--mood-color)}
+.arc-mood-mood-point{fill:var(--mood-color);stroke:var(--panel)}
+.arc-mood-stress-curve{stroke:var(--stress-color)}
+.arc-mood-stress-point{fill:var(--stress-color);stroke:var(--panel)}
+.arc-stress-key{border-color:var(--stress-color)}
+.arc-mood-stress-axis{fill:var(--stress-color)}
+.arc-mood-axes span:last-child{color:var(--stress-color)}
