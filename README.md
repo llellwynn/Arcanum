@@ -1,4 +1,4 @@
-# Arcanum V1.3 — rituels et alarmes
+# Arcanum V1.3.1 — rappels aux heures programmées
 
 Arcanum est une application web locale et installable. Le choix du personnage et les données de l’utilisateur restent propres à son navigateur. Cette copie conserve la clé de sauvegarde `arcanum-data` et garde la compatibilité avec les exports V1.1.
 
@@ -11,7 +11,7 @@ Arcanum est une application web locale et installable. Le choix du personnage et
 
 ## Nouveautés de la V1.3
 
-Rituels : heure individuelle et intervalle en jours. Alertes renforcées aux heures programmées et à la préparation des explorations. Voir [le guide du mode alarme](docs/alarmes.md).
+Rituels et quêtes : heure individuelle, intervalle libre pour les rituels. Alertes à l’heure programmée et à la préparation des explorations. Aucun horaire quotidien générique. Voir [le guide du mode alarme](docs/alarmes.md).
 
 ## Modifications de la V1.2
 

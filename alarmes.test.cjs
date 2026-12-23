@@ -24,15 +24,17 @@ test('heure individuelle, intervalle libre, calendrier fixe et report',()=>{
  assert(data.ritual.includes(at('2026-12-24','15:30')));
  assert(data.ritual.includes(at('2026-12-26','15:30')));
  assert.equal(data.alarms.filter(x=>x.id===5).length,1);
+ const individual=collect([{id:6,name:'Quete',freq:0,due:'2026-12-23',time:'14:30'},{id:7,name:'Sans heure',freq:0,due:'2026-12-23'},{id:8,name:'Rituel sans heure',freq:1,due:'2026-12-23',mode:'fixed'}]);
+ assert.deepEqual(individual.quest,[at('2026-12-23','14:30')]);assert.equal(individual.ritual.length,0);assert.equal(individual.alarms[0].kind,'quest');
 });
 test('heure de préparation, veille si nécessaire',()=>{
  const data=collect([], [{id:1,name:'Rendez-vous',date:'2026-12-24',start:'00:30',prep:45,travel:30,done:[]}]);
  assert.deepEqual(data.exploration,[at('2026-12-23','23:15')]);
 });
 test('protocole relais inchangé, heure exacte et secours',()=>{
- const data={ritual:[at('2026-12-23','09:15'),'2026-12-24'],exploration:[at('2026-12-23','10:00')],alarms:[{name:'privé'}]};
- const jobs=timedJobs(data,{ritual:'07:30',exploration:true},now);
- assert.deepEqual(jobs,[{kind:'ritual',at:at('2026-12-23','09:15')},{kind:'exploration',at:at('2026-12-23','10:00')},{kind:'ritual',at:at('2026-12-24','07:30')}]);
+ const data={ritual:[at('2026-12-23','09:15'),'2026-12-24'],quest:[at('2026-12-23','12:00'),'2026-12-25'],exploration:[at('2026-12-23','10:00')],alarms:[{name:'privé'}]};
+ const jobs=timedJobs(data,{ritual:true,quest:true,exploration:true},now);
+ assert.deepEqual(jobs,[{kind:'ritual',at:at('2026-12-23','09:15')},{kind:'exploration',at:at('2026-12-23','10:00')},{kind:'quest',at:at('2026-12-23','12:00')}]);
  assert.equal(timedJobs(data,{ritual:true},now).length,1);
 });
 test('push renforcé et notifications ordinaires',async()=>{
@@ -40,8 +42,9 @@ test('push renforcé et notifications ordinaires',async()=>{
  const self={location:{href:'https://example.test/Arcanum/sw.js'},registration:{showNotification:async(...a)=>shown.push(a)},addEventListener:(k,fn)=>handlers[k]=fn};
  const caches={open:async()=>({match:async()=>({json:async()=>({enabled:true})})})};
  vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),{self,caches,URL});
- for(const kind of ['ritual','exploration','quest']){let promise; handlers.push({data:{json:()=>({kind})},waitUntil:p=>promise=p});await promise;}
+ for(const kind of ['ritual','exploration','quest','focus']){let promise; handlers.push({data:{json:()=>({kind})},waitUntil:p=>promise=p});await promise;}
  assert(shown[0][1].requireInteraction&&shown[0][1].renotify);
  assert(shown[1][0].includes('Préparation'));
- assert.equal(shown[2][1].requireInteraction,undefined);
+ assert(shown[2][0].includes('Quête')&&shown[2][1].requireInteraction);
+ assert.equal(shown[3][1].requireInteraction,undefined);
 });
